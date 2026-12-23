@@ -6,7 +6,7 @@ import { AttributeFilterFields } from "@/components/shop/attribute-filter-fields
 import { PageBanner } from "@/components/shop/page-shell";
 import { ProductCard } from "@/components/shop/product-card";
 import { AutoFilterForm } from "@/components/admin/auto-filter-form";
-import { Button } from "@/components/ui/button";
+import { buttonClass } from "@/components/ui/button";
 import { controlClass } from "@/components/ui/control";
 import {
   listAttributes,
@@ -242,7 +242,7 @@ export default async function ShopPage({
                 autoComplete="off"
                 // `!`: the global focus outline would otherwise draw a box
                 // inside the pill; the pill itself shows the focus.
-                className="min-w-0 flex-1 bg-transparent py-2 text-sm outline-none!"
+                className="h-11 min-w-0 flex-1 bg-transparent text-sm outline-none!"
               />
             </span>
           </div>
@@ -348,7 +348,7 @@ export default async function ShopPage({
                   <h2 className="text-2xl font-bold lg:text-3xl">
                     <Link
                       href={facetHref("categoryId", chapter.id)}
-                      className="hover:text-brand-text transition-colors"
+                      className="hover:text-brand-text inline-flex min-h-11 items-center transition-colors"
                     >
                       {chapter.name}
                     </Link>
@@ -393,13 +393,13 @@ export default async function ShopPage({
         {page.nextCursor || filters.cursor ? (
           <div className="flex items-center justify-center gap-2">
             {filters.cursor ? (
-              <Link href={`/${lang}/shop?${baseParams.toString()}`}>
-                <Button variant="ghost">{dict.shop.firstPage}</Button>
+              <Link href={`/${lang}/shop?${baseParams.toString()}`} className={buttonClass({ variant: "ghost" })}>
+                {dict.shop.firstPage}
               </Link>
             ) : null}
             {page.nextCursor ? (
-              <Link href={`/${lang}/shop?${nextParams.toString()}`}>
-                <Button variant="ghost">{dict.shop.loadMore}</Button>
+              <Link href={`/${lang}/shop?${nextParams.toString()}`} className={buttonClass({ variant: "ghost" })}>
+                {dict.shop.loadMore}
               </Link>
             ) : null}
           </div>
@@ -485,7 +485,7 @@ function FacetRow({
       : "border-accent bg-accent text-accent-foreground";
   const pill = (isActive: boolean) =>
     `inline-flex shrink-0 rounded-full border transition duration-300 active:scale-95 ${
-      tone === "sub" ? "px-3.5 py-1.5 text-xs font-medium" : "px-4 py-2 text-sm"
+      tone === "sub" ? "min-h-11 items-center px-4 text-xs font-medium" : "min-h-11 items-center px-4 text-sm"
     } ${
       isActive
         ? activeClass

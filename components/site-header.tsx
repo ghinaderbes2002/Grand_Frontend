@@ -76,13 +76,13 @@ export async function SiteHeader({
         the page; only the bar below it is sticky. */}
     <div className="bg-navy hidden text-white sm:block">
       <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-4 px-5 py-2 text-xs sm:px-8">
-        <span className="flex items-center gap-2 text-white/75">
+        <span className="flex items-center gap-2 text-white/90">
           <span aria-hidden="true" className="bg-brand size-1.5 rounded-full" />
           {dict.home.badge}
         </span>
         <a
           href={`tel:${dict.footer.phone.replace(/\s+/g, "")}`}
-          className="text-white/75 transition hover:text-white"
+          className="text-white/90 transition hover:text-white"
         >
           <span dir="ltr">{dict.footer.phone}</span>
         </a>
@@ -95,9 +95,9 @@ export async function SiteHeader({
       {/* How far down the page the visitor is — a red hairline along the
           header's foot, driven by the scroll itself (no script). */}
       <span aria-hidden="true" className="scroll-progress bg-brand absolute inset-x-0 -bottom-px h-0.5" />
-      <div className="mx-auto flex w-full max-w-7xl items-center gap-3 px-5 py-2.5 sm:px-8">
-        <Link href={`/${locale}`} className="shrink-0 transition duration-500 hover:scale-[1.03] hover:opacity-90">
-          <Logo title={dict.common.appName} className="h-11 w-auto sm:h-12" />
+      <div className="mx-auto flex w-full max-w-7xl items-center gap-3 px-5 py-2.5 max-[359px]:gap-2 sm:px-8">
+        <Link href={`/${locale}`} className="flex min-h-11 shrink-0 items-center transition duration-500 hover:scale-[1.03] hover:opacity-90">
+          <Logo title={dict.common.appName} className="h-11 w-auto max-[359px]:h-10 sm:h-12" />
         </Link>
 
         {/* The main nav, centred. Every entry is a route that exists — no

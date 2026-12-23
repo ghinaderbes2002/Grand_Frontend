@@ -241,7 +241,7 @@ function SectionHeading({ title, href, link }: { title: string; href: string; li
       <h2 className="text-display">{title}</h2>
       <Link
         href={href}
-        className="decoration-brand font-medium underline decoration-2 underline-offset-8 transition-[text-underline-offset] hover:underline-offset-4"
+        className="decoration-brand inline-flex min-h-11 items-center font-medium underline decoration-2 underline-offset-8 transition-[text-underline-offset] hover:underline-offset-4"
       >
         {link}
       </Link>

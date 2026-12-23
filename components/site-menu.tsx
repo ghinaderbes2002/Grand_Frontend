@@ -37,7 +37,7 @@ export function SiteMenu({
         onClick={() => ref.current?.showModal()}
         aria-label={dict.nav.menu}
         title={dict.nav.menu}
-        className="border-border hover:bg-surface flex size-11 items-center justify-center rounded-full border transition lg:hidden"
+        className="border-border hover:bg-surface flex size-11 shrink-0 items-center justify-center rounded-full border transition lg:hidden"
       >
         <MenuIcon className="size-4.5" />
       </button>

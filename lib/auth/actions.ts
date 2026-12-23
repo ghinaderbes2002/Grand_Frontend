@@ -7,7 +7,7 @@ import { z } from "zod";
 import { apiFetch } from "@/lib/api/client";
 import type { TokenPair } from "@/lib/api/types";
 import { describeApiError } from "@/lib/forms/api-error";
-import { errorState, fieldErrorState, type FormState } from "@/lib/forms/state";
+import { errorState, fieldErrorState, keptValues, type FormState } from "@/lib/forms/state";
 import type { Locale } from "@/lib/i18n/config";
 import {
   forgotPasswordSchema,
@@ -38,7 +38,10 @@ export async function loginAction(
   });
 
   if (!parsed.success) {
-    return fieldErrorState(z.flattenError(parsed.error).fieldErrors);
+    return {
+      ...fieldErrorState(z.flattenError(parsed.error).fieldErrors),
+      values: keptValues(formData, ["email"]),
+    };
   }
 
   try {
@@ -49,7 +52,10 @@ export async function loginAction(
     });
     await setSessionCookies(tokens);
   } catch (error) {
-    return errorState(...describeApiError(error, { 401: "invalidCredentials" }));
+    return {
+      ...errorState(...describeApiError(error, { 401: "invalidCredentials" })),
+      values: keptValues(formData, ["email"]),
+    };
   }
 
   revalidatePath("/", "layout");
@@ -69,7 +75,10 @@ export async function registerAction(
   });
 
   if (!parsed.success) {
-    return fieldErrorState(z.flattenError(parsed.error).fieldErrors);
+    return {
+      ...fieldErrorState(z.flattenError(parsed.error).fieldErrors),
+      values: keptValues(formData, ["email", "firstName", "lastName"]),
+    };
   }
 
   try {
@@ -80,9 +89,12 @@ export async function registerAction(
     });
     await setSessionCookies(tokens);
   } catch (error) {
-    return errorState(
-      ...describeApiError(error, { 409: "emailTaken", 400: "weakPassword" }),
-    );
+    return {
+      ...errorState(
+        ...describeApiError(error, { 409: "emailTaken", 400: "weakPassword" }),
+      ),
+      values: keptValues(formData, ["email", "firstName", "lastName"]),
+    };
   }
 
   revalidatePath("/", "layout");

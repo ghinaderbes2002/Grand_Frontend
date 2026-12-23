@@ -36,6 +36,7 @@ export function UserForm() {
       <Field
         name="email"
         type="email"
+        dir="ltr"
         label={dict.auth.email}
         autoComplete="off"
         required

@@ -58,7 +58,7 @@ export function CategoryChapter({
               <li key={item.id} className="flex items-center gap-2">
                 <Link
                   href={item.href}
-                  className="decoration-brand inline-block py-1 underline-offset-4 hover:underline"
+                  className="decoration-brand inline-block min-w-11 py-1 text-center underline-offset-4 hover:underline"
                 >
                   {item.name}
                 </Link>

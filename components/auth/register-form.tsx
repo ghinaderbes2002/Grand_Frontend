@@ -28,6 +28,7 @@ export function RegisterForm({ next }: { next?: string }) {
       <div className="grid gap-4 sm:grid-cols-2">
         <Field
           name="firstName"
+          defaultValue={state.values?.firstName}
           label={dict.auth.firstName}
           hint={dict.auth.optional}
           autoComplete="given-name"
@@ -35,6 +36,7 @@ export function RegisterForm({ next }: { next?: string }) {
         />
         <Field
           name="lastName"
+          defaultValue={state.values?.lastName}
           label={dict.auth.lastName}
           hint={dict.auth.optional}
           autoComplete="family-name"
@@ -44,7 +46,9 @@ export function RegisterForm({ next }: { next?: string }) {
 
       <Field
         name="email"
+        defaultValue={state.values?.email}
         type="email"
+        dir="ltr"
         label={dict.auth.email}
         autoComplete="email"
         required

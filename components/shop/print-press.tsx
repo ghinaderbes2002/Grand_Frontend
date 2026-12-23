@@ -92,7 +92,7 @@ export function PrintPress({
                 onClick={() => print(index)}
                 aria-label={item.name}
                 aria-pressed={index === job.current}
-                className="group grid h-10 w-6 place-items-center"
+                className="group hidden h-11 w-7 place-items-center sm:grid"
               >
                 <span
                   className={`h-4 w-1.5 rounded-[2px] transition-colors duration-300 ${
@@ -105,7 +105,7 @@ export function PrintPress({
               type="button"
               onClick={() => setPaused((now) => !now)}
               aria-label={paused ? playLabel : pauseLabel}
-              className="ms-1 grid size-10 place-items-center rounded-full text-navy/70 transition hover:bg-navy/10 hover:text-navy"
+              className="ms-1 grid size-11 place-items-center rounded-full text-navy/70 transition hover:bg-navy/10 hover:text-navy"
             >
               <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="size-4">
                 <path d={paused ? "M8 5v14l11-7z" : "M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"} />

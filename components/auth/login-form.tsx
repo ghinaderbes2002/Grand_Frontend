@@ -27,7 +27,9 @@ export function LoginForm({ next }: { next?: string }) {
 
       <Field
         name="email"
+        defaultValue={state.values?.email}
         type="email"
+        dir="ltr"
         label={dict.auth.email}
         autoComplete="email"
         required
@@ -51,7 +53,7 @@ export function LoginForm({ next }: { next?: string }) {
       <div className="text-muted flex flex-wrap justify-center gap-2 text-sm">
         <span>
           {dict.auth.login.noAccount}{" "}
-          <Link href={`/${locale}/register`} className="text-accent-strong hover:underline">
+          <Link href={`/${locale}/register`} className="text-accent-strong inline-flex min-h-11 items-center hover:underline">
             {dict.auth.login.registerLink}
           </Link>
         </span>

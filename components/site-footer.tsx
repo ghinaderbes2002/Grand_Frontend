@@ -120,12 +120,12 @@ export function SiteFooter({ locale, dict }: { locale: Locale; dict: Dictionary 
           {columns.map((column) => (
             <nav key={column.title} className="flex flex-col gap-4">
               <FooterHeading>{column.title}</FooterHeading>
-              <ul className="flex flex-col gap-2.5">
+              <ul className="flex flex-col">
                 {column.links.map((link) => (
                   <li key={link.href}>
                     <Link
                       href={link.href}
-                      className="text-footer-foreground/65 hover:text-footer-foreground inline-flex text-sm transition hover:translate-x-0.5 rtl:hover:-translate-x-0.5"
+                      className="text-footer-foreground/65 hover:text-footer-foreground inline-flex min-h-11 min-w-11 items-center text-sm transition hover:translate-x-0.5 rtl:hover:-translate-x-0.5"
                     >
                       {link.label}
                     </Link>
@@ -137,15 +137,15 @@ export function SiteFooter({ locale, dict }: { locale: Locale; dict: Dictionary 
 
           <div className="flex flex-col gap-4">
             <FooterHeading>{dict.footer.contact}</FooterHeading>
-            <ul className="flex flex-col gap-3 text-sm">
-              <li className="text-footer-foreground/65 flex items-start gap-3">
+            <ul className="flex flex-col gap-1 text-sm">
+              <li className="text-footer-foreground/65 flex min-h-11 items-center gap-3">
                 <PinIcon className="text-footer-accent mt-0.5 size-4 shrink-0" />
                 <span>{dict.footer.address}</span>
               </li>
               <li>
                 <a
                   href={telHref}
-                  className="text-footer-foreground/65 hover:text-footer-foreground flex items-center gap-3 transition"
+                  className="text-footer-foreground/65 hover:text-footer-foreground flex min-h-11 items-center gap-3 transition"
                 >
                   <PhoneIcon className="text-footer-accent size-4 shrink-0" />
                   {/* `dir="ltr"` so the leading + and the digits keep their
@@ -156,7 +156,7 @@ export function SiteFooter({ locale, dict }: { locale: Locale; dict: Dictionary 
               <li>
                 <a
                   href={`mailto:${dict.footer.email}`}
-                  className="text-footer-foreground/65 hover:text-footer-foreground flex items-center gap-3 transition"
+                  className="text-footer-foreground/65 hover:text-footer-foreground flex min-h-11 items-center gap-3 transition"
                 >
                   <MailIcon className="text-footer-accent size-4 shrink-0" />
                   <span dir="ltr">{dict.footer.email}</span>
@@ -167,10 +167,10 @@ export function SiteFooter({ locale, dict }: { locale: Locale; dict: Dictionary 
         </div>
 
         <div className="border-footer-foreground/15 flex flex-wrap items-center justify-between gap-3 border-t pt-6">
-          <p className="text-footer-foreground/55 text-xs">
+          <p className="text-footer-foreground/65 text-xs">
             © {new Date().getFullYear()} {dict.common.appName}. {dict.footer.rights}
           </p>
-          <p className="text-footer-foreground/45 text-xs">{dict.home.badge}</p>
+          <p className="text-footer-foreground/65 text-xs">{dict.home.badge}</p>
         </div>
       </div>
     </footer>

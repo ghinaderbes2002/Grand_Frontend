@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { PageShell, ShopPageHeader } from "@/components/shop/page-shell";
-import { Button } from "@/components/ui/button";
+import { buttonClass } from "@/components/ui/button";
 import { isLocale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 
@@ -68,11 +67,17 @@ export default async function FaqPage({ params }: PageProps<"/[lang]/faq">) {
 
       <div className="border-border flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-dashed p-6">
         <p className="text-sm font-medium">{dict.faq.cta}</p>
-        <Link href={`/${lang}/account`}>
-          <Button size="sm" variant="ghost">
-            {dict.faq.ctaAction}
-          </Button>
-        </Link>
+        {/* "Contact us" opens the conversation itself — WhatsApp when the
+            store has it, the phone otherwise — not the account page. One link,
+            not a button inside a link. */}
+        <a
+          href={
+            process.env.NEXT_PUBLIC_WHATSAPP_URL ?? `tel:${dict.footer.phone.replace(/\s+/g, "")}`
+          }
+          className={buttonClass({ variant: "ghost" })}
+        >
+          {dict.faq.ctaAction}
+        </a>
       </div>
     </PageShell>
   );

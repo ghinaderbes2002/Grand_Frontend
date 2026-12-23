@@ -36,7 +36,7 @@ export function StoreSearch({
         placeholder={placeholder}
         // The ring is on the wrapper's border instead, so the pill does not
         // grow a second outline inside itself.
-        className="min-w-0 flex-1 bg-transparent text-sm outline-none!"
+        className="h-11 min-w-0 flex-1 bg-transparent text-sm outline-none!"
       />
       <Button type="submit" className="shrink-0">
         {submit}

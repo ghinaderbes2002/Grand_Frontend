@@ -16,12 +16,27 @@ export type FormState = {
   details?: string[];
   /** Field name -> dictionary keys under `errors`. */
   fieldErrors?: Partial<Record<string, string[]>>;
+  /**
+   * What the visitor typed, sent back so a failed submit does not wipe the
+   * form (React resets uncontrolled fields after an action). Never secrets.
+   */
+  values?: Record<string, string>;
 };
 
 export const idleFormState: FormState = { status: "idle" };
 
 export function errorState(errorKey: ErrorKey | undefined, details?: string[]): FormState {
   return { status: "error", errorKey, details };
+}
+
+/** The named fields as text, for `FormState.values`. Pass no secret fields. */
+export function keptValues(formData: FormData, names: string[]): Record<string, string> {
+  const values: Record<string, string> = {};
+  for (const name of names) {
+    const value = formData.get(name);
+    if (typeof value === "string") values[name] = value;
+  }
+  return values;
 }
 
 export function fieldErrorState(fieldErrors: Partial<Record<string, string[]>>): FormState {

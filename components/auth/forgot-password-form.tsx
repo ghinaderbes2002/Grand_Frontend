@@ -46,6 +46,7 @@ export function ForgotPasswordForm() {
       <Field
         name="email"
         type="email"
+        dir="ltr"
         label={dict.auth.email}
         autoComplete="email"
         required
