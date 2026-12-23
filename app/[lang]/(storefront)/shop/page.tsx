@@ -17,7 +17,7 @@ import {
 import { listMedia } from "@/lib/api/media";
 import { listProducts } from "@/lib/api/products";
 import { descendantIds, pathToRoot } from "@/lib/catalog/category-tree";
-import type { Attribute, CategoryAttribute } from "@/lib/api/types";
+import type { Attribute, Category, CategoryAttribute, Product } from "@/lib/api/types";
 import {
   ATTR_QUERY_PREFIX,
   filterableAttributes,
@@ -70,6 +70,19 @@ export default async function ShopPage({
     limit: 24,
   };
 
+  // With nothing chosen, the listing is the whole catalog, laid out in
+  // chapters by category. A chapter cut across pages would be meaningless, so
+  // that view reads one page of up to 100.
+  const browsing =
+    !filters.q &&
+    !filters.categoryId &&
+    !filters.brandId &&
+    !filters.cursor &&
+    filters.minPrice === undefined &&
+    filters.maxPrice === undefined &&
+    Object.keys(attributes).length === 0;
+  if (browsing) filters.limit = 100;
+
   const [categories, brands] = await Promise.all([listCategories(), listBrands()]);
 
   // A category's products include those of every category below it. The API
@@ -86,6 +99,11 @@ export default async function ShopPage({
     scope.length > 1
       ? await listAcrossCategories(filters, scope)
       : await listProducts(filters);
+
+  // Chapters: products grouped by their own category, in catalog order — the
+  // top-level category's place first, then the category's own place.
+  const order = new Map(categories.map((category, index) => [category.id, index]));
+  const chapters = browsing ? groupByCategory(page.items, categories, order) : [];
 
   // One media call per product: the listing response carries no images and the
   // media endpoint takes a single entity. They run in parallel and the page
@@ -189,7 +207,7 @@ export default async function ShopPage({
         subtitle={dict.shop.subtitle}
       />
 
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-12">
+      <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-5 py-10 sm:px-8">
         {/*
           A GET form that applies itself as the visitor types or picks: filters
           live in the URL, so results are shareable, and without JavaScript it
@@ -209,7 +227,7 @@ export default async function ShopPage({
             <input type="hidden" name="brandId" value={filters.brandId} />
           ) : null}
 
-          <div className="border-border bg-card focus-within:border-accent focus-within:ring-accent/15 flex flex-wrap items-center gap-2 rounded-full border p-2 transition focus-within:ring-4">
+          <div className="border-border bg-card shadow-card focus-within:border-accent focus-within:ring-accent/15 flex flex-wrap items-center gap-2 rounded-full border p-2 transition duration-300 focus-within:ring-4 focus-within:shadow-raised">
             <span className="flex min-w-48 flex-1 items-center gap-2 px-3">
               <SearchIcon className="text-muted size-4 shrink-0" />
               <label htmlFor="shop-q" className="sr-only">
@@ -230,14 +248,14 @@ export default async function ShopPage({
           </div>
 
           <details
-            className="border-border rounded-2xl border px-4 py-3"
+            className="border-border rounded-2xl border px-4"
             open={hasAdvanced}
           >
-            <summary className="text-muted hover:text-foreground cursor-pointer text-sm transition">
+            <summary className="text-muted hover:text-foreground cursor-pointer py-3 text-sm transition">
               {dict.shop.filters}
             </summary>
 
-            <div className="mt-4 grid gap-3 sm:grid-cols-3">
+            <div className="grid gap-3 pb-4 sm:grid-cols-3">
               <label className="flex flex-col gap-1.5 text-sm">
                 {dict.shop.minPrice}
                 <input
@@ -316,11 +334,46 @@ export default async function ShopPage({
         />
 
         {page.items.length === 0 ? (
-          <div className="border-border flex flex-col items-center gap-4 rounded-2xl border border-dashed p-12">
+          <div className="border-border animate-fade-in flex flex-col items-center gap-4 rounded-3xl border border-dashed p-14">
+            <span className="bg-surface text-muted flex size-16 items-center justify-center rounded-full">
+              <SearchIcon className="size-7" />
+            </span>
             <p className="text-muted text-sm">{dict.shop.noResults}</p>
           </div>
+        ) : chapters.length > 1 ? (
+          <div className="mt-6 flex flex-col gap-16">
+            {chapters.map((chapter) => (
+              <section key={chapter.id} className="flex flex-col gap-6">
+                <div className="border-foreground flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-t-2 pt-4">
+                  <h2 className="text-2xl font-bold lg:text-3xl">
+                    <Link
+                      href={facetHref("categoryId", chapter.id)}
+                      className="hover:text-brand-text transition-colors"
+                    >
+                      {chapter.name}
+                    </Link>
+                  </h2>
+                  <span className="text-muted text-sm">
+                    {chapter.parent ? `${chapter.parent} · ` : ""}
+                    {chapter.items.length}
+                  </span>
+                </div>
+                <ul className="grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-3 sm:gap-x-6 lg:grid-cols-5 lg:gap-x-8">
+                  {chapter.items.map((product) => (
+                    <li key={product.id}>
+                      <ProductCard
+                        product={product}
+                        image={images.get(product.id) ?? null}
+                        locale={lang}
+                      />
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+          </div>
         ) : (
-          <ul className="reveal-grid grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-3 sm:gap-x-6 lg:grid-cols-4 lg:gap-x-8 lg:gap-y-12">
             {page.items.map((product) => (
               <li key={product.id}>
                 <ProductCard
@@ -379,6 +432,34 @@ async function listAcrossCategories(
   return { items: [...byId.values()], nextCursor: null };
 }
 
+/** Products grouped by category, chapters in catalog order. */
+function groupByCategory(
+  items: Product[],
+  categories: Category[],
+  order: Map<string, number>,
+) {
+  const byId = new Map(categories.map((category) => [category.id, category]));
+  const groups = new Map<string, Product[]>();
+  for (const product of items) {
+    groups.set(product.categoryId, [...(groups.get(product.categoryId) ?? []), product]);
+  }
+  const rank = (id: string) => {
+    const root = pathToRoot(categories, id)[0] ?? id;
+    return (order.get(root) ?? 0) * 10_000 + (order.get(id) ?? 0);
+  };
+  return [...groups]
+    .sort(([a], [b]) => rank(a) - rank(b))
+    .map(([id, products]) => {
+      const category = byId.get(id);
+      return {
+        id,
+        name: category?.name ?? "",
+        parent: category?.parentId ? byId.get(category.parentId)?.name : undefined,
+        items: products,
+      };
+    });
+}
+
 /** A scrollable row of facet pills, with "all" as the resting state. */
 function FacetRow({
   label,
@@ -403,12 +484,16 @@ function FacetRow({
       ? "border-brand bg-brand text-brand-foreground"
       : "border-accent bg-accent text-accent-foreground";
   const pill = (isActive: boolean) =>
-    `inline-flex shrink-0 rounded-full border transition ${
+    `inline-flex shrink-0 rounded-full border transition duration-300 active:scale-95 ${
       tone === "sub" ? "px-3.5 py-1.5 text-xs font-medium" : "px-4 py-2 text-sm"
-    } ${isActive ? activeClass : "border-border hover:border-accent hover:text-accent-strong"}`;
+    } ${
+      isActive
+        ? activeClass
+        : "border-border bg-card hover:border-accent hover:text-accent-strong"
+    }`;
 
   return (
-    <nav aria-label={label} className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+    <nav aria-label={label} className="-mx-1 flex gap-2 overflow-x-auto px-1 pt-1 pb-2">
       <Link href={allHref} className={pill(!active)} aria-current={!active || undefined}>
         {allLabel}
       </Link>

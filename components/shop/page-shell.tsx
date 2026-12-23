@@ -1,7 +1,6 @@
 import Link from "next/link";
 
 import { ArcField } from "@/components/brand/arc-field";
-import { LogoMark } from "@/components/brand/logo";
 
 /**
  * The shared width and rhythm for shop-facing pages.
@@ -30,11 +29,9 @@ export function PageShell({
 /**
  * The banner a storefront section opens with — the shop, the categories index.
  *
- * Grand's navy field with the logo's arcs in hairline bleeding off the far
- * edge: the same composition as the home hero, at the height of a section
- * masthead. Colour and line only, no photograph — these are the pages the
- * header points at, and they open dozens of times a session, so the opening has
- * to be cheap and identical every time.
+ * Grand's navy with the logo's crescents tone on tone. Short on purpose: these
+ * pages open dozens of times a session, and what the visitor came for is
+ * underneath.
  *
  * Built from `--footer`, the one token that is dark in *both* themes, so the
  * white copy never depends on which theme is active.
@@ -43,43 +40,43 @@ export function PageBanner({
   eyebrow,
   title,
   subtitle,
+  back,
+  action,
 }: {
   /** Usually the store's name: it says which publication this page is from. */
   eyebrow: string;
   title: string;
   subtitle?: string;
+  /** A way up one level, shown above the eyebrow — the drill-down pages. */
+  back?: { href: string; label: string };
+  /** A call to action under the subtitle. */
+  action?: React.ReactNode;
 }) {
   return (
     <section className="bg-footer relative isolate w-full overflow-hidden text-white">
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 -z-20 bg-cover bg-center rtl:-scale-x-100"
-        style={{ backgroundImage: "url(/hero-backdrop.svg)" }}
-      />
-      <div aria-hidden="true" className="mesh absolute inset-0 -z-10 text-white opacity-[0.05]!" />
-      <ArcField
-        split
-        className="animate-orbit absolute top-1/2 -end-40 -z-10 w-[38rem] -translate-y-1/2 text-white/15 sm:-end-24"
-      />
+      <ArcField className="absolute top-1/2 -end-24 -z-10 hidden w-[36rem] -translate-y-1/2 text-white/25 md:block" />
 
-      <div className="mx-auto flex w-full max-w-6xl flex-col items-start gap-4 px-6 py-20 text-start sm:py-28">
-        <span className="animate-fade-in flex items-center gap-3 [animation-delay:100ms]">
-          <LogoMark tone="reversed" className="h-5 w-auto" />
-          <span className="text-sm font-medium text-white/70">{eyebrow}</span>
-          <span aria-hidden="true" className="h-px w-14 bg-white/25 sm:w-24" />
+      <div className="mx-auto flex w-full max-w-7xl flex-col items-start gap-4 px-5 py-12 text-start sm:px-8 sm:py-16">
+        <span className="text-sm text-white/70">
+          {back ? (
+            <Link
+              href={back.href}
+              className="-my-3 inline-flex min-h-11 items-center underline-offset-4 hover:text-white hover:underline"
+            >
+              {/* `‹` mirrors with the writing direction; `←` does not. */}
+              <span aria-hidden="true">‹ </span>
+              {back.label}
+            </Link>
+          ) : (
+            eyebrow
+          )}
         </span>
 
         {/* Fixed to white: this text is over a dark field in both themes, so it
             cannot follow `--foreground`. */}
-        <h1 className="animate-fade-in text-display text-balance [animation-delay:200ms]">
-          {title}
-        </h1>
-
-        {subtitle ? (
-          <p className="animate-fade-in text-lede max-w-xl text-white/70 [animation-delay:300ms]">
-            {subtitle}
-          </p>
-        ) : null}
+        <h1 className="print-in text-display text-balance">{title}</h1>
+        {subtitle ? <p className="text-lede max-w-xl text-white/75">{subtitle}</p> : null}
+        {action ? <div className="mt-3">{action}</div> : null}
       </div>
     </section>
   );

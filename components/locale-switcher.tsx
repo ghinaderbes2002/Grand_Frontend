@@ -39,7 +39,7 @@ export function LocaleSwitcher() {
         // The visible label is just a language name; on its own it does not say
         // what the button does, so the accessible name spells it out.
         aria-label={`${dict.common.language}: ${labels[next]}`}
-        className="border-border hover:bg-surface hover:border-accent/50 flex h-10 items-center gap-2 rounded-full border px-4 text-sm font-medium transition"
+        className="border-border hover:bg-surface hover:border-accent/50 flex h-11 items-center gap-2 rounded-full border px-4 text-sm font-medium transition"
       >
         <GlobeIcon className="text-muted size-4.5 shrink-0" />
         {/* The name is written in its own language, so it reads as an offer to

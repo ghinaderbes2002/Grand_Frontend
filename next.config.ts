@@ -39,8 +39,30 @@ const nextConfig: NextConfig = {
     remotePatterns: mediaPattern(),
   },
 
+  experimental: {
+    // Every navigation becomes a view transition: pages cross-fade, and a
+    // product's photograph morphs from its card into its page (see the
+    // `::view-transition-*` rules in globals.css). Browsers without the API
+    // navigate exactly as before.
+    viewTransition: true,
+  },
+
   async headers() {
     return [
+      {
+        // The service worker must never be served from a cache, or a fix to it
+        // could take days to reach visitors. (No CSP here: a worker's CSP
+        // governs its own fetches, and would block the object-store images.)
+        source: "/sw.js",
+        headers: [
+          { key: "Content-Type", value: "application/javascript; charset=utf-8" },
+          { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },
+        ],
+      },
+      {
+        source: "/icons/:file*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=604800" }],
+      },
       {
         source: "/:path*",
         headers: [

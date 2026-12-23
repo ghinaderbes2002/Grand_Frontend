@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#061750" />
+    <title>غير متصل · Grand Group</title>
+    <!--
+      Served by the service worker when a page cannot be reached and has never
+      been visited. Self-contained on purpose: no stylesheet, no script from
+      the build, nothing that would itself need the network.
+    -->
+    <style>
+      :root {
+        color-scheme: dark;
+        --navy: #061750;
+        --red: #e12027;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+      }
+      body {
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        background:
+          radial-gradient(ellipse at 80% 0%, rgb(225 32 39 / 0.28), transparent 55%),
+          radial-gradient(ellipse at 0% 100%, rgb(37 70 201 / 0.35), transparent 55%),
+          var(--navy);
+        color: #eef0fb;
+        font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+        text-align: center;
+        overflow: hidden;
+      }
+      main {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 18px;
+        max-width: 28rem;
+        animation: rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+      }
+      .mark {
+        position: relative;
+        width: 120px;
+        height: 120px;
+        display: grid;
+        place-items: center;
+      }
+      .mark img {
+        width: 96px;
+        height: 96px;
+        border-radius: 24px;
+        box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.6);
+        animation: float 6s ease-in-out infinite;
+      }
+      .mark::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: 999px;
+        border: 2px solid rgb(225 32 39 / 0.5);
+        animation: ping 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
+      }
+      h1 {
+        margin: 8px 0 0;
+        font-size: 1.75rem;
+        line-height: 1.4;
+      }
+      p {
+        margin: 0;
+        line-height: 1.8;
+        color: rgb(238 240 251 / 0.72);
+      }
+      .en {
+        direction: ltr;
+        font-size: 0.875rem;
+        color: rgb(238 240 251 / 0.5);
+      }
+      button {
+        margin-top: 10px;
+        height: 52px;
+        padding: 0 28px;
+        border: 0;
+        border-radius: 999px;
+        background: var(--red);
+        color: #fff;
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+        box-shadow: 0 10px 30px -10px rgb(225 32 39 / 0.7);
+        transition: transform 0.2s ease;
+      }
+      button:hover {
+        transform: translateY(-2px);
+      }
+      button:active {
+        transform: scale(0.97);
+      }
+      .rule {
+        position: fixed;
+        inset: auto 0 0 0;
+        height: 4px;
+        background: linear-gradient(270deg, var(--navy) 0 33.3%, #fff 33.3% 66.6%, var(--red) 66.6%);
+      }
+      @keyframes rise {
+        from {
+          opacity: 0;
+          transform: translateY(24px);
+        }
+      }
+      @keyframes float {
+        50% {
+          transform: translateY(-10px);
+        }
+      }
+      @keyframes ping {
+        from {
+          transform: scale(0.8);
+          opacity: 0.9;
+        }
+        to {
+          transform: scale(1.6);
+          opacity: 0;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before {
+          animation: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="mark">
+        <img src="/icons/icon-192.png" alt="" width="96" height="96" />
+      </div>
+      <h1>أنت غير متصل بالإنترنت</h1>
+      <p>لم نتمكن من فتح هذه الصفحة الآن. تحقّق من اتصالك ثم أعد المحاولة — الصفحات التي زرتها سابقًا تبقى متاحة.</p>
+      <p class="en">You're offline. Pages you've visited before are still available.</p>
+      <button type="button" onclick="location.reload()">إعادة المحاولة · Retry</button>
+    </main>
+    <div class="rule" aria-hidden="true"></div>
+    <script>
+      // Back online: reload on its own, so the visitor does not have to.
+      window.addEventListener("online", () => location.reload());
+    </script>
+  </body>
+</html>

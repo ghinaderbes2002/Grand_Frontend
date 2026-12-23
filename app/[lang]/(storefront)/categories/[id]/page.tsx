@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { CategoryRow } from "@/components/shop/category-row";
-import { PageShell, ShopPageHeader } from "@/components/shop/page-shell";
-import { Button } from "@/components/ui/button";
+import { CategoryChapter } from "@/components/shop/category-chapter";
+import { PageBanner } from "@/components/shop/page-shell";
+import { buttonClass } from "@/components/ui/button";
 import { getCategoryTree, listCategories } from "@/lib/api/catalog";
-import { listMedia } from "@/lib/api/media";
+import { branchPhotos } from "@/lib/catalog/branch-photos";
 import type { CategoryTreeNode } from "@/lib/api/types";
 import { isLocale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
@@ -41,69 +41,63 @@ export default async function CategoryPage({
   const byId = new Map(flat.map((category) => [category.id, category]));
   const children = node.children.filter((child) => child.isActive);
 
-  const images = new Map(
-    await Promise.all(
-      children.map(
-        async (child) =>
-          [
-            child.id,
-            (await listMedia("category", child.id).catch(() => []))[0]?.url ?? null,
-          ] as const,
-      ),
-    ),
+  const photos = await branchPhotos(
+    flat,
+    children.map((item) => item.id),
   );
 
+  /** A category's link: deeper into the tree when it has children, else its products. */
+  const hrefFor = (item: { id: string; children: Array<{ isActive: boolean }> }) =>
+    item.children.some((child) => child.isActive)
+      ? `/${lang}/categories/${item.id}`
+      : `/${lang}/shop?categoryId=${item.id}`;
+
   return (
-    <PageShell>
-      <ShopPageHeader
+    <>
+      {/* The same banner as the index it drills down from, with the way back
+          up and the products of this whole branch one click away. */}
+      <PageBanner
+        eyebrow={dict.common.appName}
+        title={node.name}
+        subtitle={children.length > 0 ? dict.categoriesPage.subcategories : undefined}
         back={{
           href: `/${lang}/categories`,
           label: dict.categoriesPage.backToCategories,
         }}
-        title={node.name}
-        subtitle={children.length > 0 ? dict.categoriesPage.subcategories : undefined}
         action={
-          <Link href={`/${lang}/shop?categoryId=${node.id}`}>
-            <Button size="sm">{dict.categoriesPage.viewProducts}</Button>
+          <Link
+            href={`/${lang}/shop?categoryId=${node.id}`}
+            className={buttonClass({ variant: "brand", size: "lg" })}
+          >
+            {dict.categoriesPage.viewProducts}
           </Link>
         }
       />
 
-      {/* A leaf has nothing to drill into, so the products link above is the
-          whole page — say so rather than showing an empty grid. */}
-      {children.length === 0 ? (
-        <p className="text-muted text-sm">{dict.categoriesPage.empty}</p>
-      ) : (
-        <ul className="flex flex-col gap-8">
-          {children.map((child, index) => {
-            const category = byId.get(child.id);
-            if (!category) return null;
-
-            const grandchildren = child.children.filter((c) => c.isActive).length;
-
-            return (
-              <li key={child.id} className="reveal">
-                <CategoryRow
-                  category={category}
-                  imageUrl={images.get(child.id)}
-                  flipped={index % 2 === 1}
-                  label={dict.categoriesPage.viewProducts}
-                  href={
-                    grandchildren > 0
-                      ? `/${lang}/categories/${child.id}`
-                      : `/${lang}/shop?categoryId=${child.id}`
-                  }
-                  meta={
-                    grandchildren > 0
-                      ? `${grandchildren} ${dict.categoriesPage.productCount}`
-                      : undefined
-                  }
+      <div className="mx-auto w-full max-w-7xl px-5 py-16 sm:px-8">
+        {/* A leaf has nothing to drill into, so the products link above is the
+            whole page — say so rather than showing an empty grid. */}
+        {children.length === 0 ? (
+          <p className="text-muted text-center text-sm">{dict.categoriesPage.empty}</p>
+        ) : (
+          <div className="flex flex-col gap-16 lg:gap-20">
+            {children.map((child) =>
+              byId.has(child.id) ? (
+                <CategoryChapter
+                  key={child.id}
+                  name={child.name}
+                  href={hrefFor(child)}
+                  linkLabel={dict.categoriesPage.viewProducts}
+                  photos={photos.get(child.id) ?? []}
+                  contents={child.children
+                    .filter((item) => item.isActive)
+                    .map((item) => ({ id: item.id, name: item.name, href: hrefFor(item) }))}
                 />
-              </li>
-            );
-          })}
-        </ul>
-      )}
-    </PageShell>
+              ) : null,
+            )}
+          </div>
+        )}
+      </div>
+    </>
   );
 }

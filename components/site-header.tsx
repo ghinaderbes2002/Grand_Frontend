@@ -75,7 +75,7 @@ export async function SiteHeader({
     {/* The brand strip: navy, one line, gone on a phone. It scrolls away with
         the page; only the bar below it is sticky. */}
     <div className="bg-navy hidden text-white sm:block">
-      <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-2 text-xs">
+      <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-4 px-5 py-2 text-xs sm:px-8">
         <span className="flex items-center gap-2 text-white/75">
           <span aria-hidden="true" className="bg-brand size-1.5 rounded-full" />
           {dict.home.badge}
@@ -91,21 +91,24 @@ export async function SiteHeader({
 
     {/* Near-opaque: at /80 the red band showed through as a muddy maroon
         whenever it scrolled under the bar. */}
-    <header className="border-border bg-background/95 sticky top-0 z-30 border-b backdrop-blur-xl">
-      <div className="mx-auto flex w-full max-w-6xl items-center gap-3 px-4 py-2.5">
-        <Link href={`/${locale}`} className="shrink-0 transition hover:opacity-85">
-          <Logo title={dict.common.appName} className="h-10 w-auto sm:h-12" />
+    <header className="header-elevate vt-header border-border bg-background/90 sticky top-0 z-30 border-b backdrop-blur-xl backdrop-saturate-150">
+      {/* How far down the page the visitor is — a red hairline along the
+          header's foot, driven by the scroll itself (no script). */}
+      <span aria-hidden="true" className="scroll-progress bg-brand absolute inset-x-0 -bottom-px h-0.5" />
+      <div className="mx-auto flex w-full max-w-7xl items-center gap-3 px-5 py-2.5 sm:px-8">
+        <Link href={`/${locale}`} className="shrink-0 transition duration-500 hover:scale-[1.03] hover:opacity-90">
+          <Logo title={dict.common.appName} className="h-11 w-auto sm:h-12" />
         </Link>
 
         {/* The main nav, centred. Every entry is a route that exists — no
             "About"/"Contact" placeholders pointing nowhere. */}
         <SiteNav
           label={dict.nav.home}
-          className="hidden flex-1 items-center justify-center gap-1 md:flex"
+          className="hidden flex-1 items-center justify-center gap-1 lg:flex"
           items={navItems}
         />
 
-        <div className="flex-1 md:hidden" />
+        <div className="flex-1 lg:hidden" />
 
         <ThemeToggle />
         <LocaleSwitcher />
@@ -125,7 +128,7 @@ export async function SiteHeader({
               href={`/${locale}/account`}
               aria-label={dict.nav.account}
               title={dict.nav.account}
-              className="border-border hover:bg-surface flex size-10 items-center justify-center rounded-full border transition"
+              className="border-border hover:bg-surface flex size-11 items-center justify-center rounded-full border transition"
             >
               <AccountIcon className="size-4.5" />
             </Link>
@@ -135,7 +138,7 @@ export async function SiteHeader({
                 account button beside it. */}
             <LogoutButton
               label={dict.nav.logout}
-              className="border-border text-muted hover:border-danger/50 hover:text-danger flex size-10 items-center justify-center rounded-full border transition"
+              className="border-border text-muted hover:border-danger/50 hover:text-danger flex size-11 items-center justify-center rounded-full border transition"
             >
               <LogoutIcon className="size-4.5" />
             </LogoutButton>
@@ -150,7 +153,7 @@ export async function SiteHeader({
             </NavLink>
             <Link
               href={`/${locale}/register`}
-              className={buttonClass({ variant: "brand", size: "sm", className: "max-md:hidden" })}
+              className={buttonClass({ variant: "brand", size: "sm", className: "max-lg:hidden" })}
             >
               {dict.nav.register}
             </Link>
@@ -203,7 +206,7 @@ function NavLink({
     <Link
       href={href}
       className={`text-muted hover:text-foreground text-sm whitespace-nowrap transition ${
-        hideOnMobile ? "hidden md:inline" : ""
+        hideOnMobile ? "hidden lg:inline" : ""
       }`}
     >
       {children}

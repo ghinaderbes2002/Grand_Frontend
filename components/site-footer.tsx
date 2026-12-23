@@ -81,9 +81,11 @@ export function SiteFooter({ locale, dict }: { locale: Locale; dict: Dictionary 
       <span aria-hidden="true" className="brand-rule absolute inset-x-0 top-0 h-1" />
       {/* One ink and barely there: it sits behind the link columns, so it
           must never compete with the text over it. */}
-      <ArcField className="absolute -end-48 -bottom-64 -z-10 w-[46rem] text-white/[0.045] rtl:-scale-x-100" />
+      <div aria-hidden="true" className="absolute -end-48 -bottom-64 -z-10 w-[46rem] rtl:-scale-x-100">
+        <ArcField className="w-full text-white/[0.05]" />
+      </div>
 
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-12 px-4 pt-20 pb-10">
+      <div className="mx-auto flex w-full max-w-7xl flex-col gap-12 px-5 pt-20 pb-28 sm:px-8 md:pb-10">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1.2fr]">
           <div className="flex flex-col gap-4">
             <Link href={`/${locale}`} className="w-fit transition hover:opacity-85">

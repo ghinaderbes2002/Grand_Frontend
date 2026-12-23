@@ -1,24 +1,32 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { ArcField } from "@/components/brand/arc-field";
-import { LogoMark } from "@/components/brand/logo";
-import { CategoryCard } from "@/components/shop/category-card";
+import { CategoryIndex } from "@/components/shop/category-index";
+import { branchPhotos } from "@/lib/catalog/branch-photos";
+import { ClosingCall } from "@/components/shop/closing-call";
 import { ProductCard } from "@/components/shop/product-card";
+import { ReachMap } from "@/components/shop/reach-map";
 import { StoreHero } from "@/components/shop/store-hero";
 import { StoreSearch } from "@/components/shop/store-search";
-import { buttonClass } from "@/components/ui/button";
 import { listCategories } from "@/lib/api/catalog";
 import { listMedia } from "@/lib/api/media";
 import { listProducts } from "@/lib/api/products";
-import { isLocale } from "@/lib/i18n/config";
-import { getDictionary } from "@/lib/i18n/dictionaries";
+import type { Product } from "@/lib/api/types";
+import { formatAmount } from "@/lib/format";
+import { isLocale, type Locale } from "@/lib/i18n/config";
+import { getDictionary, type Dictionary } from "@/lib/i18n/dictionaries";
 
-/** How many products the featured strip shows. */
-const FEATURED_LIMIT = 8;
+/** One large tile, four beside it, and a full row of four below. */
+const FEATURED_LIMIT = 9;
+
+/** How many products the hero's press prints in turn. */
+const PRESS_LIMIT = 5;
+
+/** How many categories the index lists before the rest wait on their own page. */
+const CATEGORY_LIMIT = 8;
 
 /**
- * The three promises in the panel under the hero, as `[id, titleKey, bodyKey]`.
+ * The three promises in the row under the hero, as `[id, titleKey, bodyKey]`.
  * The copy lives in the dictionary; only the order is decided here.
  */
 const HERO_FEATURES = [
@@ -44,16 +52,15 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
   ]);
 
   // The flat listing, not the tree: only `Category` carries `imageUrl`, and the
-  // boxes below are built around the image.
+  // index below shows one per category.
   const rootCategories = categories.filter(
     (category) => category.parentId === null && category.isActive,
   );
 
-  // One media call per product and per category — neither listing carries
-  // images. They run in parallel and both lists are capped, but a thumbnail on
-  // the list response would remove this entirely; it is on the list of asks
-  // for the backend.
-  const [productImages, categoryImages] = await Promise.all([
+  // One media call per product — the listing carries no images; a thumbnail
+  // on the list response would remove this, and it is on the asks for the
+  // backend. Categories are shown by the photographs of what they hold.
+  const [productImages, categoryPhotos] = await Promise.all([
     Promise.all(
       page.items.map(
         async (product) =>
@@ -63,29 +70,57 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
           ] as const,
       ),
     ).then((entries) => new Map(entries)),
-    Promise.all(
-      rootCategories.map(
-        async (category) =>
-          [
-            category.id,
-            (await listMedia("category", category.id).catch(() => []))[0]?.url ?? null,
-          ] as const,
-      ),
-    ).then((entries) => new Map(entries)),
+    branchPhotos(
+      categories,
+      rootCategories.slice(0, CATEGORY_LIMIT).map((category) => category.id),
+      1,
+    ),
   ]);
 
   const categoryNames = new Map(categories.map((c) => [c.id, c.name]));
   const { stats, reach, cta } = dict.home;
+
+  // The press only takes products that have a photograph.
+  const press = page.items
+    .filter((product) => productImages.get(product.id))
+    .slice(0, PRESS_LIMIT)
+    .map((product) => ({
+      id: product.id,
+      name: product.name,
+      href: `/${lang}/shop/${product.slug}`,
+      image: productImages.get(product.id)!.url,
+      caption: priceLabel(product, lang, dict) ?? categoryNames.get(product.categoryId),
+    }));
+
+  const index = rootCategories.slice(0, CATEGORY_LIMIT).map((category) => {
+    const children = categories.filter(
+      (child) => child.parentId === category.id && child.isActive,
+    );
+    return {
+      id: category.id,
+      name: category.name,
+      href: `/${lang}/shop?categoryId=${category.id}`,
+      imageUrl: categoryPhotos.get(category.id)?.[0] ?? category.imageUrl,
+      contents: children.map((child) => child.name),
+      meta: children.length > 0 ? `${children.length} ${dict.categoriesPage.productCount}` : undefined,
+    };
+  });
 
   // WhatsApp when the store has one configured, the phone line otherwise — the
   // same two channels the footer offers.
   const contactHref =
     process.env.NEXT_PUBLIC_WHATSAPP_URL ?? `tel:${dict.footer.phone.replace(/\s+/g, "")}`;
 
+  // The large tile only makes sense with enough products to sit beside it.
+  // Past it, only whole rows of four: one leftover card reads as a mistake.
+  const hasLead = page.items.length >= 5;
+  const featured = hasLead
+    ? page.items.slice(0, page.items.length >= FEATURED_LIMIT ? FEATURED_LIMIT : 5)
+    : page.items;
+
   return (
     <>
       <StoreHero
-        badge={dict.home.badge}
         title={{
           lead: dict.home.titleLead,
           accent: dict.home.titleAccent,
@@ -104,182 +139,112 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
           { id: "branches", value: stats.branchesValue, label: stats.branchesLabel },
           { id: "trade", value: stats.tradeValue, label: stats.tradeLabel },
         ]}
+        press={press}
+        pressLabels={{
+          group: dict.home.featuredTitle,
+          view: dict.home.viewDetails,
+          pause: dict.common.pause,
+          play: dict.common.play,
+        }}
       />
 
-      {/* The top padding clears the panel the hero hangs over its own bottom
-          edge; it is taller on a phone, where the three promises stack. */}
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-24 px-4 pt-16 pb-24 sm:pt-44">
-        {/* --- featured products --- */}
-        <section id="featured" className="flex scroll-mt-24 flex-col gap-8">
+      {/* --- categories: the catalog's index --- */}
+      {index.length > 0 ? (
+        <section
+          id="categories"
+          className="mx-auto flex w-full max-w-7xl scroll-mt-24 flex-col gap-10 px-5 pt-24 sm:px-8 lg:pt-32"
+        >
           <SectionHeading
-            eyebrow={dict.home.featured}
-            title={dict.home.featuredTitle}
-            subtitle={dict.home.featuredSubtitle}
+            title={dict.home.categories}
+            href={`/${lang}/categories`}
+            link={dict.shop.allCategories}
           />
-
-          {/* Directly above the grid: the shopper who knows what they want
-              types it here, everyone else scrolls into the products. */}
-          <StoreSearch
-            action={`/${lang}/shop`}
-            label={dict.home.searchLabel}
-            placeholder={dict.home.searchPlaceholder}
-            submit={dict.home.searchSubmit}
-          />
-
-          {page.items.length === 0 ? (
-            <p className="text-muted text-center text-sm">{dict.home.catalogEmpty}</p>
-          ) : (
-            <>
-              <ul className="reveal-grid grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-                {page.items.map((product) => (
-                  <li key={product.id}>
-                    <ProductCard
-                      product={product}
-                      image={productImages.get(product.id) ?? null}
-                      locale={lang}
-                      categoryName={categoryNames.get(product.categoryId)}
-                    />
-                  </li>
-                ))}
-              </ul>
-
-              <Link
-                href={`/${lang}/shop`}
-                className={buttonClass({ variant: "ghost", size: "lg", className: "mx-auto" })}
-              >
-                {dict.home.viewAll}
-              </Link>
-            </>
-          )}
+          <CategoryIndex items={index} />
         </section>
+      ) : null}
 
-        {/* --- categories --- */}
-        {rootCategories.length > 0 ? (
-          <section id="categories" className="flex scroll-mt-24 flex-col gap-8">
-            <SectionHeading
-              eyebrow={dict.home.categories}
-              title={dict.nav.categories}
-              subtitle={dict.home.categoriesSubtitle}
-            />
+      {/* --- featured products --- */}
+      <section
+        id="featured"
+        className="mx-auto flex w-full max-w-7xl scroll-mt-24 flex-col gap-10 px-5 py-24 sm:px-8 lg:py-32"
+      >
+        <SectionHeading
+          title={dict.home.featuredTitle}
+          href={`/${lang}/shop`}
+          link={dict.home.allProducts}
+        />
 
-            <ul className="reveal-grid grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {rootCategories.map((category) => (
-                <li key={category.id}>
-                  <CategoryCard
-                    category={category}
+        {/* Directly above the products: whoever knows what they want types it
+            here, everyone else keeps scrolling. */}
+        <StoreSearch
+          action={`/${lang}/shop`}
+          label={dict.home.searchLabel}
+          placeholder={dict.home.searchPlaceholder}
+          submit={dict.home.searchSubmit}
+        />
+
+        {page.items.length === 0 ? (
+          <p className="text-muted text-sm">{dict.home.catalogEmpty}</p>
+        ) : (
+          <ul className="grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 lg:grid-cols-4 lg:gap-x-8 lg:gap-y-12">
+            {featured.map((product, position) => {
+              const lead = hasLead && position === 0;
+              return (
+                <li key={product.id} className={lead ? "col-span-2 lg:row-span-2" : undefined}>
+                  <ProductCard
+                    product={product}
+                    image={productImages.get(product.id) ?? null}
                     locale={lang}
-                    imageUrl={categoryImages.get(category.id)}
+                    categoryName={categoryNames.get(product.categoryId)}
+                    lead={lead}
                   />
                 </li>
-              ))}
-            </ul>
-          </section>
-        ) : null}
-      </div>
+              );
+            })}
+          </ul>
+        )}
+      </section>
 
       {/* --- reach: the brand book's "where to find Grand" --- */}
-      <section className="bg-brand text-brand-foreground relative isolate overflow-hidden">
-        <div aria-hidden="true" className="mesh absolute inset-0 -z-10 text-white opacity-[0.12]!" />
-        <ArcField className="absolute -top-24 -start-40 -z-10 w-[40rem] text-white/15 rtl:-scale-x-100" />
-
-        <div className="mx-auto grid w-full max-w-6xl items-center gap-14 px-6 py-24 lg:grid-cols-[0.9fr_1.1fr]">
-          <div className="reveal flex flex-col items-start gap-2">
-            <span className="flex items-start text-[clamp(7rem,4rem+14vw,13rem)] leading-[0.85] font-bold tracking-tighter tabular-nums">
-              {reach.years}
-              <span aria-hidden="true" className="text-navy mt-[0.08em] text-[0.45em]">+</span>
-            </span>
-            <span className="max-w-xs text-lg font-medium text-white/85">{reach.yearsCaption}</span>
+      <section className="bg-brand text-brand-foreground">
+        <div className="mx-auto grid w-full max-w-7xl items-center gap-14 px-5 py-20 sm:px-8 lg:grid-cols-[0.8fr_1.2fr] lg:py-28">
+          <div className="flex flex-col items-start gap-5">
+            <h2 className="text-display">{reach.title}</h2>
+            <p className="text-lede max-w-md">{reach.body}</p>
           </div>
-
-          <div className="reveal flex flex-col items-start gap-5">
-            <span className="flex items-center gap-3 text-sm font-semibold text-white/80">
-              <span aria-hidden="true" className="h-0.5 w-8 rounded-full bg-white/70" />
-              {reach.eyebrow}
-            </span>
-            <h2 className="text-title">{reach.title}</h2>
-            <p className="text-lede max-w-xl text-white/80">{reach.body}</p>
-
-            <ul className="mt-2 flex flex-wrap gap-2.5">
-              {reach.cities.map((city) => (
-                <li
-                  key={city}
-                  className="flex items-center gap-2 rounded-full border border-white/25 bg-white/10 py-2 ps-3 pe-4 text-sm font-medium backdrop-blur-sm transition hover:bg-white hover:text-brand-text"
-                >
-                  <PinIcon />
-                  {city}
-                </li>
-              ))}
-            </ul>
-          </div>
+          <ReachMap cities={reach.cities} />
         </div>
       </section>
 
-      {/* --- closing call to action --- */}
-      <section className="mx-auto w-full max-w-6xl px-4 pt-24">
-        <div className="bg-navy reveal relative isolate overflow-hidden rounded-[2rem] px-8 py-14 text-white sm:px-14 sm:py-16">
-          {/* The logo's arcs, whole and at rest in the card's empty half — the
-              same device as the hero, so the page opens and closes on it. */}
-          <LogoMark
-            tone="reversed"
-            className="pointer-events-none absolute top-1/2 end-10 -z-10 hidden h-auto w-72 -translate-y-1/2 opacity-90 lg:block xl:end-16 xl:w-80"
-          />
-          <ArcField className="absolute top-1/2 -end-24 -z-20 hidden w-[36rem] -translate-y-1/2 text-white/[0.06] lg:block" />
-
-          <div className="flex max-w-xl flex-col items-start gap-5">
-            <h2 className="text-title">{cta.title}</h2>
-            <p className="text-lede text-white/70">{cta.body}</p>
-            <div className="mt-2 flex flex-wrap gap-3">
-              <Link href={`/${lang}/shop`} className={buttonClass({ variant: "brand", size: "lg" })}>
-                {cta.primary}
-              </Link>
-              <a href={contactHref} className={buttonClass({ variant: "onDark", size: "lg" })}>
-                {cta.secondary}
-              </a>
-            </div>
-          </div>
-        </div>
-      </section>
+      <ClosingCall
+        title={cta.title}
+        body={cta.body}
+        contact={{ href: contactHref, label: cta.secondary }}
+        shop={{ href: `/${lang}/shop`, label: cta.primary }}
+      />
     </>
   );
 }
 
-function PinIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.8}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      className="size-4 opacity-80"
-    >
-      <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
-      <circle cx="12" cy="10" r="3" />
-    </svg>
-  );
+/** A product's price as one line of text, for the hero's press. */
+function priceLabel(product: Product, locale: Locale, dict: Dictionary) {
+  const price = product.displayPrice;
+  if (!price) return undefined;
+  if (price.min === price.max) return formatAmount(price.min, locale);
+  return `${dict.shop.from} ${formatAmount(price.min, locale)}`;
 }
 
-function SectionHeading({
-  eyebrow,
-  title,
-  subtitle,
-}: {
-  eyebrow: string;
-  title: string;
-  subtitle: string;
-}) {
+/** A section's title, with the way to the full list at the far end. */
+function SectionHeading({ title, href, link }: { title: string; href: string; link: string }) {
   return (
-    <div className="reveal mx-auto flex max-w-2xl flex-col items-center gap-3 text-center">
-      {/* Flanked by two short rules, one in each brand ink. */}
-      <span className="flex items-center gap-3">
-        <span aria-hidden="true" className="bg-accent h-0.5 w-6 rounded-full" />
-        <span className="text-eyebrow">{eyebrow}</span>
-        <span aria-hidden="true" className="bg-brand h-0.5 w-6 rounded-full" />
-      </span>
-      <h2 className="text-title">{title}</h2>
-      <p className="text-muted text-base">{subtitle}</p>
+    <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-3">
+      <h2 className="text-display">{title}</h2>
+      <Link
+        href={href}
+        className="decoration-brand font-medium underline decoration-2 underline-offset-8 transition-[text-underline-offset] hover:underline-offset-4"
+      >
+        {link}
+      </Link>
     </div>
   );
 }

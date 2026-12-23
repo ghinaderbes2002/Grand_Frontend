@@ -204,6 +204,10 @@
  * scripts, and hierarchy comes from weight and size, never from a second face.
  */
 body {
+  /* Clips anything an animation slides past the screen edge (side reveals,
+     the hero's fanned deck) without making the body a scroll container —
+     `hidden` would, and the sticky header would stop sticking. */
+  overflow-x: clip;
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
@@ -360,10 +364,6 @@ html[lang="ar"] .text-title {
   animation: orbit 140s linear infinite;
 }
 
-.animate-orbit-reverse {
-  animation: orbit 190s linear infinite reverse;
-}
-
 /* The swoosh under the accented word draws itself in, left to right in the
    reading direction. `pathLength="1"` on the path makes the dash maths unitless. */
 @keyframes swoosh-draw {
@@ -379,21 +379,6 @@ html[lang="ar"] .text-title {
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
   animation: swoosh-draw 1s 0.7s cubic-bezier(0.65, 0, 0.35, 1) forwards;
-}
-
-/* A slow glow that keeps the red CTA alive without anything moving. */
-@keyframes glow-pulse {
-  0%,
-  100% {
-    opacity: 0.55;
-  }
-  50% {
-    opacity: 0.9;
-  }
-}
-
-.animate-glow {
-  animation: glow-pulse 5s ease-in-out infinite;
 }
 
 /*
@@ -450,32 +435,6 @@ html[lang="ar"] .text-title {
       /* Finishes well before the element is centred, so it reads as "settling
          in" rather than as something still moving while being read. */
       animation-range: entry 0% entry 55%;
-    }
-
-    /*
-     * Stagger inside a grid.
-     *
-     * A scroll timeline has no delay to offset, so the stagger comes from the
-     * *range* instead: each column finishes a little later up the viewport, and
-     * a row of four therefore lands in reading order. `:nth-child` counts within
-     * the grid, so it needs no per-item markup.
-     */
-    .reveal-grid > * {
-      animation: fade-slide-in linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 50%;
-    }
-
-    .reveal-grid > :nth-child(4n + 2) {
-      animation-range: entry 0% entry 60%;
-    }
-
-    .reveal-grid > :nth-child(4n + 3) {
-      animation-range: entry 0% entry 70%;
-    }
-
-    .reveal-grid > :nth-child(4n + 4) {
-      animation-range: entry 0% entry 80%;
     }
   }
 }
@@ -582,6 +541,479 @@ html[lang="ar"] .text-title {
   }
 }
 
+/* --- interaction system -------------------------------------------------- */
+
+/*
+ * The storefront's motion vocabulary, drawn from the trade it serves: things
+ * are printed, wiped on and trimmed — they do not float, glow or tilt. All of
+ * it stops under `prefers-reduced-motion` via the rule at the end of the file.
+ */
+
+/* Direction sign for anything that travels "forward" along the line. */
+:root {
+  --dir-sign: 1;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+[dir="rtl"] {
+  --dir-sign: -1;
+}
+
+/*
+ * The press — the hero's wide-format printer. Three animations in step:
+ * the roll feeds down one band per pass, the carriage crosses once per pass,
+ * and a strip of unprinted paper over the top band is wiped away behind it.
+ * `--bands` must stay even: the carriage covers two bands per cycle.
+ */
+.press {
+  --bands: 12;
+  --pass: 240ms;
+  position: relative;
+}
+
+.press-body {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 4rem;
+  padding-inline: 1.25rem 0.75rem;
+  border-radius: 0.5rem 0.5rem 0 0;
+  color: var(--brand-navy);
+  background: #e9edf6;
+  /* The machine is a white enclosure in both themes, like the paper. */
+  --logo-secondary: var(--brand-navy);
+}
+
+.press-rail {
+  position: relative;
+  z-index: 3;
+  height: 0.75rem;
+  background: color-mix(in oklab, var(--brand-navy) 50%, black);
+}
+
+/* On a wide screen the machine runs off the edge of the page: it is bigger
+   than the window onto it. */
+@media (min-width: 1024px) {
+  .press-body {
+    border-start-end-radius: 0;
+  }
+
+  .press-body::after,
+  .press-rail::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 100%;
+    width: 50vw;
+    background: inherit;
+  }
+}
+
+.press-shuttle {
+  position: absolute;
+  z-index: 1;
+  inset: 0 2%;
+  animation: press-shuttle calc(var(--pass) * 2) linear calc(var(--bands) / 2) both;
+}
+
+/* The carriage parks clear of the logo, which sits at the reading edge: on the
+   left as drawn, mirrored along with its band for left-to-right. */
+[dir="ltr"] :is(.press-shuttle, .press-band) {
+  scale: -1 1;
+}
+
+.press-carriage {
+  position: absolute;
+  top: -1.25rem;
+  left: 0;
+  width: 4rem;
+  height: 2.75rem;
+  border-radius: 0.25rem;
+  /* The four ink dampers, and the nozzle plate at the foot. */
+  background:
+    linear-gradient(rgb(0 0 0 / 0.35) 0 0) 0 100% / 100% 5px no-repeat,
+    linear-gradient(90deg, var(--ink-c) 25%, var(--ink-m) 0 50%, var(--ink-y) 0 75%, var(--ink-k) 0)
+      50% 8px / 2.5rem 6px no-repeat,
+    var(--brand-red);
+  box-shadow: 0 10px 16px -6px rgb(0 0 0 / 0.5);
+}
+
+.press-window {
+  position: relative;
+  overflow: hidden;
+  margin-inline: 4%;
+  /* Landscape: the catalog is wide-format machines, photographed side on. */
+  aspect-ratio: 5 / 4;
+  /* A filter, not a box shadow: it follows however much paper is out. */
+  filter: drop-shadow(0 18px 22px rgb(4 12 48 / 0.28));
+}
+
+.press-roll {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 200%;
+  animation: press-feed calc(var(--pass) * var(--bands)) steps(var(--bands), jump-start) both;
+}
+
+.press-sheet {
+  position: relative;
+  height: 50%;
+  overflow: hidden;
+  background: #ffffff;
+  /* Paper in both themes, so the logo printed on it keeps its navy. */
+  --logo-secondary: var(--brand-navy);
+}
+
+.press-band {
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(100% / var(--bands));
+  background: #ffffff;
+  pointer-events: none;
+  animation: press-band calc(var(--pass) * 2) linear calc(var(--bands) / 2) both;
+}
+
+@keyframes press-feed {
+  from {
+    transform: translateY(-50%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes press-shuttle {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(calc(100% - 4rem));
+  }
+}
+
+@keyframes press-band {
+  0% {
+    clip-path: inset(0 0 0 0);
+  }
+  50% {
+    clip-path: inset(0 0 0 100%);
+  }
+  50.01% {
+    clip-path: inset(0 0 0 0);
+  }
+  100% {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+
+/* Process inks, for the control strip in a print's margin. Nowhere else. */
+:root {
+  --ink-c: #00a0dc;
+  --ink-m: #e0007a;
+  --ink-y: #ffe000;
+  --ink-k: #16161a;
+}
+
+/* The home headline: larger than any other text on the site, and only there. */
+.text-hero {
+  font-size: clamp(2.75rem, 1.4rem + 4.6vw, 5.25rem);
+  font-weight: 900;
+  line-height: 1.16;
+}
+
+html[lang="ar"] .text-hero {
+  font-size: clamp(2.75rem, 1.5rem + 4.6vw, 5.25rem);
+  line-height: 1.28;
+}
+
+/* A headline laid down from its reading edge, once. The negative insets leave
+   room for ascenders and the swoosh, which a tight clip would shave. */
+@keyframes print-in {
+  from {
+    clip-path: inset(-20% var(--wipe-right, 100%) -30% var(--wipe-left, -5%));
+  }
+  to {
+    clip-path: inset(-20% -5% -30% -5%);
+  }
+}
+
+.print-in {
+  animation: print-in 0.9s cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+
+[dir="rtl"] .print-in {
+  --wipe-right: -5%;
+  --wipe-left: 100%;
+}
+
+/* A photograph laid down from its top edge. */
+@keyframes plate-in {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+.plate-in {
+  animation: plate-in 0.5s var(--ease-out-expo) both;
+}
+
+/* The name under the pointer holds its ink; the rest step back. */
+@media (min-width: 1024px) {
+  .category-name {
+    transition:
+      color 0.25s ease,
+      translate 0.4s var(--ease-out-expo);
+  }
+
+  .category-index:hover .category-name {
+    color: var(--muted);
+  }
+
+  .category-index a:is(:hover, :focus-visible) .category-name {
+    color: var(--brand-text);
+    translate: calc(0.75rem * var(--dir-sign)) 0;
+  }
+}
+
+/*
+ * Crop marks — the corner ticks a print is trimmed to. They close in on a
+ * photograph when its link is hovered or focused. Eight gradients, one a tick.
+ */
+.crop-marks::after {
+  content: "";
+  position: absolute;
+  inset: -18px;
+  pointer-events: none;
+  opacity: 0;
+  --tick: linear-gradient(var(--brand) 0 0);
+  background:
+    var(--tick) 8px 0 / 1.5px 7px,
+    var(--tick) 0 8px / 7px 1.5px,
+    var(--tick) calc(100% - 8px) 0 / 1.5px 7px,
+    var(--tick) 100% 8px / 7px 1.5px,
+    var(--tick) 8px 100% / 1.5px 7px,
+    var(--tick) 0 calc(100% - 8px) / 7px 1.5px,
+    var(--tick) calc(100% - 8px) 100% / 1.5px 7px,
+    var(--tick) 100% calc(100% - 8px) / 7px 1.5px;
+  background-repeat: no-repeat;
+  transition:
+    inset 0.35s var(--ease-out-expo),
+    opacity 0.2s ease;
+}
+
+@media (hover: hover) {
+  .group:hover .crop-marks::after {
+    inset: -9px;
+    opacity: 1;
+  }
+}
+
+.group:focus-visible .crop-marks::after {
+  inset: -9px;
+  opacity: 1;
+}
+
+@keyframes route-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes grow-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes header-elevate {
+  to {
+    box-shadow: 0 10px 30px -12px rgb(7 20 70 / 0.25);
+  }
+}
+
+.scroll-progress {
+  transform-origin: left;
+}
+
+[dir="rtl"] .scroll-progress {
+  transform-origin: right;
+}
+
+@supports not (animation-timeline: scroll()) {
+  .scroll-progress {
+    display: none;
+  }
+}
+
+/*
+ * Scroll-driven, so finished from the start where unsupported: photographs
+ * print in as they arrive, the map's routes draw themselves, the header lifts
+ * off the page and its foot shows how far down the visitor is.
+ */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .print-reveal {
+      animation: plate-in linear both;
+      animation-timeline: view();
+      animation-range: entry 5% entry 75%;
+    }
+
+    .route-draw {
+      stroke-dasharray: 1;
+      animation: route-draw linear both;
+      animation-timeline: view();
+      animation-range: entry 40% cover 45%;
+    }
+
+    .scroll-progress {
+      animation: grow-x linear both;
+      animation-timeline: scroll(root);
+    }
+
+    .header-elevate {
+      animation: header-elevate linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 140px;
+    }
+  }
+}
+
+/* Pops in on a spring, for chips and pills arriving one after another. */
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6) translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.animate-pop {
+  animation: pop-in 0.7s var(--ease-spring) both;
+  animation-delay: calc(var(--i, 0) * 70ms + var(--base-delay, 0ms));
+}
+
+/* Snap rails — the featured products, the related products. */
+.rail {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: min(78%, 17.5rem);
+  gap: 1.25rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  /* Room for the cards' lift and shadow, which overflow would otherwise clip. */
+  padding: 0.75rem 0.25rem 1.5rem;
+  margin: -0.75rem -0.25rem -1.5rem;
+}
+
+.rail::-webkit-scrollbar {
+  display: none;
+}
+
+.rail > * {
+  scroll-snap-align: start;
+}
+
+.rail[data-dragging="true"] {
+  scroll-snap-type: none;
+  cursor: grabbing;
+}
+
+.rail[data-dragging="true"] a {
+  pointer-events: none;
+}
+
+@media (min-width: 640px) {
+  .rail {
+    grid-auto-columns: calc((100% - 2 * 1.25rem) / 3);
+  }
+}
+
+@media (min-width: 1024px) {
+  .rail {
+    grid-auto-columns: calc((100% - 3 * 1.25rem) / 4);
+  }
+}
+
+/* Product image zoom: the transform-origin follows the pointer. */
+.zoom-lens {
+  transition: transform 0.5s var(--ease-out-expo);
+  transform-origin: var(--mx, 50%) var(--my, 50%);
+}
+
+.zoom-host:hover .zoom-lens {
+  transform: scale(1.8);
+}
+
+/*
+ * Page transitions. With `experimental.viewTransition` on, every navigation is
+ * a view transition: the page cross-fades with a short lift, the header stays
+ * put, and an image named on both pages (a product card and its detail page)
+ * morphs from one into the other.
+ */
+::view-transition-old(root) {
+  animation: vt-fade-out 0.22s ease-in both;
+}
+
+::view-transition-new(root) {
+  animation: vt-fade-in 0.42s var(--ease-out-expo) 0.08s both;
+}
+
+@keyframes vt-fade-out {
+  to {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes vt-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+.vt-header {
+  view-transition-name: site-header;
+}
+
+::view-transition-group(.product-morph) {
+  animation-duration: 0.55s;
+  animation-timing-function: var(--ease-out-expo);
+}
+
+::view-transition-image-pair(.product-morph) {
+  animation-name: vt-via-blur;
+}
+
+@keyframes vt-via-blur {
+  40% {
+    filter: blur(4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
 /* The scrollbar is part of the page on a dashboard that scrolls constantly. */
 * {
   scrollbar-width: thin;
@@ -601,4 +1033,24 @@ html[lang="ar"] .text-title {
   .swoosh-draw {
     stroke-dashoffset: 0;
   }
+
+  .zoom-host:hover .zoom-lens {
+    transform: none;
+  }
+}
+
+/* Dropdown panels arrive with a short fall and settle. */
+@keyframes drop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.animate-drop {
+  animation: drop-in 0.35s var(--ease-out-expo) both;
 }

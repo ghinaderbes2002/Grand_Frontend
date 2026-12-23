@@ -1,50 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
-  <!--
-    Hero backdrop — Grand Group's navy field, drawn rather than photographed.
-
-    The brand's navy (#071f6b) deepened toward the corners, with a low red bloom
-    where the arcs sit and a grain so the gradient does not band on wide
-    screens. The animated arcs themselves are rendered by `StoreHero` on top of
-    this, so they can move; this file is only the ground they move over.
-
-    Swap it for a photograph by dropping the file into `public/` and pointing
-    `StoreHero`'s `image` prop at it — nothing else has to change.
-  -->
-  <defs>
-    <linearGradient id="field" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#0d2c8c" />
-      <stop offset="0.5" stop-color="#071f6b" />
-      <stop offset="1" stop-color="#03113d" />
-    </linearGradient>
-
-    <radialGradient id="bloom-red" cx="0.82" cy="0.3" r="0.55">
-      <stop offset="0" stop-color="#e12027" stop-opacity="0.16" />
-      <stop offset="0.55" stop-color="#e12027" stop-opacity="0.03" />
-      <stop offset="1" stop-color="#e12027" stop-opacity="0" />
-    </radialGradient>
-
-    <radialGradient id="bloom-light" cx="0.18" cy="0.12" r="0.7">
-      <stop offset="0" stop-color="#6f8cff" stop-opacity="0.22" />
-      <stop offset="1" stop-color="#6f8cff" stop-opacity="0" />
-    </radialGradient>
-
-    <filter id="grain" x="0" y="0" width="100%" height="100%">
-      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" seed="11" />
-      <feColorMatrix type="saturate" values="0" />
-    </filter>
-  </defs>
-
-  <rect width="1600" height="900" fill="url(#field)" />
-  <rect width="1600" height="900" fill="url(#bloom-light)" />
-  <rect width="1600" height="900" fill="url(#bloom-red)" />
-
-  <!-- Faint concentric rings: the arcs' circles, completed, as a quiet echo. -->
-  <g fill="none" stroke="#ffffff" stroke-opacity="0.05">
-    <circle cx="1310" cy="420" r="260" />
-    <circle cx="1310" cy="420" r="380" />
-    <circle cx="1310" cy="420" r="520" />
-    <circle cx="1310" cy="420" r="680" />
+  <!-- The logo's crescents at architectural scale, tone on tone. Transparent: the ground is the section's own colour. -->
+  <g fill="#fff" fill-opacity=".05" fill-rule="evenodd" transform="translate(-60 -120) scale(2.3) translate(-494 -285)">
+    <path d="M980.68,369.86c-88.54-106.2-351.1-141.58-476.08,63.12,12.29-15.48,92.36-120.23,231.68-129.15,135.45-8.67,229.57,52.18,244.41,66.03Z"/>
+    <path d="M1012.37,448.55c-64.52-98.58-190.38-123.21-296.42-99.65,74.1-3.83,193.9,4.7,267.39,99.65h29.03Z"/>
+    <path d="M567.65,549.14c16.26-80,59.91-135.84,146.56-152.99,73.16-14.48,148.5,22.4,160.05,31.06-18.29-9.19-91.51-31.97-158.32-17.15-105.25,23.35-144.43,128.88-148.29,139.07Z"/>
+    <path d="M662.43,367.36c-181.54,55.85-212.17,263.03-113.81,382.54,2.29,2.78-60.38-107.21-24.59-222.49,37.41-120.5,152.08-164.26,138.41-160.05Z"/>
+    <path d="M620.85,751.86c-52.27-47.27-56.25-108.57-56.25-108.57,0,0-.12,22.41,1.5,32.76,1.63,10.35,4.39,20.52,8.37,30.47,2.03,5.04,4.26,10.01,6.8,14.79,2.55,4.79,5.41,9.41,8.68,13.77,5.79,7.7,12,14.96,18.85,21.56,6.85,6.62,14.37,12.59,22.72,17.73,8.93,5.49,18.18,9.9,27.8,13.31,9.6,3.4,39.52,7.72,39.52,7.72,0,0-44.41-13.18-77.99-43.54Z"/>
   </g>
-
-  <rect width="1600" height="900" filter="url(#grain)" opacity="0.07" />
 </svg>

@@ -49,7 +49,7 @@ export default async function FaqPage({ params }: PageProps<"/[lang]/faq">) {
         {dict.faq.items.map((item) => (
           <li key={item.q} className="reveal">
             <details className="border-border bg-card group rounded-2xl border px-5 py-4 transition">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-start font-medium">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 text-start font-medium">
                 {item.q}
                 {/* Rotates to a minus when open — the state has to be visible
                     without reading the answer. */}

@@ -23,7 +23,7 @@ export function StoreSearch({
       method="get"
       action={action}
       role="search"
-      className="border-border bg-card focus-within:border-accent focus-within:ring-accent/15 mx-auto flex w-full max-w-xl items-center gap-2 rounded-full border p-1.5 transition focus-within:ring-4"
+      className="border-border bg-card focus-within:border-accent focus-within:ring-accent/15 flex w-full max-w-xl items-center gap-2 rounded-full border p-1.5 transition focus-within:ring-4"
     >
       <label htmlFor="store-search" className="sr-only">
         {label}

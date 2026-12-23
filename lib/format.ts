@@ -7,12 +7,15 @@ import type { Locale } from "@/lib/i18n/config";
  * threaded through; change this one function if that stops being true.
  */
 export function formatAmount(amount: number, locale: Locale) {
-  return new Intl.NumberFormat(locale, {
+  const formatted = new Intl.NumberFormat(locale, {
     style: "currency",
     currency: CURRENCY,
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).format(amount);
+  // Arabic locale data writes "US$" even as a narrow symbol, and bidi then
+  // displays it as "$US". With one currency on the site, "$" says enough.
+  return formatted.replace("US$", "$");
 }
 
 export function formatDateTime(value: string, locale: Locale) {

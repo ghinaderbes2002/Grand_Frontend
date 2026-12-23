@@ -37,7 +37,7 @@ export function SiteMenu({
         onClick={() => ref.current?.showModal()}
         aria-label={dict.nav.menu}
         title={dict.nav.menu}
-        className="border-border hover:bg-surface flex size-10 items-center justify-center rounded-full border transition md:hidden"
+        className="border-border hover:bg-surface flex size-11 items-center justify-center rounded-full border transition lg:hidden"
       >
         <MenuIcon className="size-4.5" />
       </button>
@@ -47,7 +47,7 @@ export function SiteMenu({
         aria-label={dict.nav.menu}
         // Fills the viewport: the default dialog box is centred and sized to
         // its content, which on a phone reads as a stray card.
-        className="bg-background text-foreground m-0 h-dvh max-h-none w-dvw max-w-none p-0 backdrop:bg-black/50"
+        className="animate-drop bg-background text-foreground m-0 h-dvh max-h-none w-dvw max-w-none p-0 backdrop:bg-black/50 backdrop:backdrop-blur-sm"
       >
         <div className="flex h-full flex-col gap-6 p-4">
           <div className="flex items-center justify-between gap-4">
@@ -56,7 +56,7 @@ export function SiteMenu({
               type="button"
               onClick={close}
               aria-label={dict.common.close}
-              className="border-border hover:bg-surface flex size-10 items-center justify-center rounded-full border text-lg leading-none transition"
+              className="border-border hover:bg-surface flex size-11 items-center justify-center rounded-full border text-lg leading-none transition"
             >
               <span aria-hidden="true">✕</span>
             </button>

@@ -14,7 +14,23 @@
     "english": "English",
     "toggleTheme": "Toggle light / dark theme",
     "showPassword": "Show password",
-    "hidePassword": "Hide password"
+    "hidePassword": "Hide password",
+    "previous": "Previous",
+    "next": "Next",
+    "backToTop": "Back to top",
+    "pause": "Pause motion",
+    "play": "Play motion"
+  },
+  "pwa": {
+    "installTitle": "Install the Grand app",
+    "installBody": "Open the catalog from your home screen in one tap — faster, and without the browser.",
+    "install": "Install",
+    "notNow": "Not now",
+    "iosHint": "Tap the Share button, then “Add to Home Screen”.",
+    "updateReady": "A newer version of the site is ready.",
+    "updateAction": "Update",
+    "offline": "You're offline — showing the last saved version.",
+    "backOnline": "You're back online."
   },
   "nav": {
     "home": "Home",
@@ -699,7 +715,13 @@
     "productDetails": "Product details",
     "browseCategories": "Categories",
     "subcategories": "Subcategories",
-    "allInCategory": "All"
+    "allInCategory": "All",
+    "related": "More from this category",
+    "askAbout": "Ask about this product",
+    "requestQuote": "Request a quote",
+    "priceOnRequest": "Price on request",
+    "brand": "Brand",
+    "seeAll": "See all"
   },
   "cart": {
     "title": "Cart",

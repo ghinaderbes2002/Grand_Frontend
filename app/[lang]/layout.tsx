@@ -3,6 +3,7 @@ import { Geist_Mono } from "next/font/google";
 import localFont from "next/font/local";
 import { notFound } from "next/navigation";
 
+import { PwaProvider } from "@/components/pwa/pwa-provider";
 import { getDirection, isLocale, locales } from "@/lib/i18n/config";
 import { I18nProvider } from "@/lib/i18n/context";
 import { getDictionary } from "@/lib/i18n/dictionaries";
@@ -63,6 +64,16 @@ export async function generateMetadata({
       url: `/${lang}`,
     },
     twitter: { card: "summary_large_image" },
+    // Installed to an iPhone's home screen, the store opens full-screen with
+    // its own name under the icon rather than the page title.
+    appleWebApp: {
+      capable: true,
+      title: dict.common.appName,
+      statusBarStyle: "black-translucent",
+    },
+    // iOS would otherwise turn every number on the page — prices, SKUs —
+    // into a phone link.
+    formatDetection: { telephone: false },
   };
 }
 
@@ -71,6 +82,9 @@ export async function generateMetadata({
  * above a dark site. Two entries so it follows the user's theme.
  */
 export const viewport: Viewport = {
+  // Lets the installed app paint under the notch; the layout's own padding
+  // keeps content clear of it.
+  viewportFit: "cover",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#f6f7fb" },
     { media: "(prefers-color-scheme: dark)", color: "#050e33" },
@@ -100,7 +114,10 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
           separate route groups with their own chrome — the admin has a sidebar
           and no shop header. */}
       <body className="flex min-h-full flex-col">
-        <I18nProvider value={{ locale: lang, dir, dict }}>{children}</I18nProvider>
+        <I18nProvider value={{ locale: lang, dir, dict }}>
+          {children}
+          <PwaProvider />
+        </I18nProvider>
       </body>
     </html>
   );

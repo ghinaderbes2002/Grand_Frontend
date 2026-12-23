@@ -14,7 +14,23 @@
     "english": "English",
     "toggleTheme": "تبديل المظهر (فاتح / داكن)",
     "showPassword": "إظهار كلمة المرور",
-    "hidePassword": "إخفاء كلمة المرور"
+    "hidePassword": "إخفاء كلمة المرور",
+    "previous": "السابق",
+    "next": "التالي",
+    "backToTop": "العودة للأعلى",
+    "pause": "إيقاف الحركة",
+    "play": "تشغيل الحركة"
+  },
+  "pwa": {
+    "installTitle": "ثبّت تطبيق غراند",
+    "installBody": "افتح الكتالوج من شاشتك الرئيسية بلمسة، أسرع ومن دون متصفح.",
+    "install": "تثبيت",
+    "notNow": "ليس الآن",
+    "iosHint": "اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية».",
+    "updateReady": "نسخة أحدث من الموقع جاهزة.",
+    "updateAction": "تحديث",
+    "offline": "أنت غير متصل بالإنترنت — نعرض لك آخر نسخة محفوظة.",
+    "backOnline": "عاد الاتصال بالإنترنت."
   },
   "nav": {
     "home": "الرئيسية",
@@ -699,7 +715,13 @@
     "productDetails": "تفاصيل المنتج",
     "browseCategories": "الأصناف",
     "subcategories": "الأصناف الفرعية",
-    "allInCategory": "الكل"
+    "allInCategory": "الكل",
+    "related": "منتجات من نفس الصنف",
+    "askAbout": "استفسر عن هذا المنتج",
+    "requestQuote": "اطلب عرض سعر",
+    "priceOnRequest": "السعر عند الطلب",
+    "brand": "العلامة",
+    "seeAll": "عرض الكل"
   },
   "cart": {
     "title": "السلة",

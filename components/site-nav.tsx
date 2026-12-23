@@ -59,10 +59,10 @@ export function SiteNav({
         // The home link must match exactly: every route starts with "/", so a
         // prefix test would leave it lit on every page of the site.
         const active = target === "/" ? route === "/" : route.startsWith(target);
-        const itemClass = `rounded-full whitespace-nowrap transition ${sizing} ${
+        const itemClass = `rounded-full whitespace-nowrap transition duration-300 ${sizing} ${
           active
-            ? "bg-accent text-accent-foreground font-medium"
-            : "text-muted hover:text-foreground"
+            ? "bg-accent text-accent-foreground font-medium shadow-card"
+            : "text-muted hover:text-foreground hover:bg-surface"
         }`;
 
         // The panel needs room and a pointer; in the mobile menu the children
@@ -139,7 +139,7 @@ function NavPanel({ item, className }: { item: SiteNavItem; className: string })
           id={panelId}
           // Centred under the trigger with a physical translate: centring reads
           // the same in both writing directions, unlike an inset.
-          className="border-border bg-background shadow-raised absolute top-full left-1/2 z-40 mt-3 w-[min(30rem,calc(100vw-2rem))] -translate-x-1/2 rounded-3xl border p-3"
+          className="animate-drop border-border bg-background/95 shadow-raised absolute top-full left-1/2 z-40 mt-3 w-[min(30rem,calc(100vw-2rem))] -translate-x-1/2 rounded-3xl border p-3 backdrop-blur-xl"
         >
           <Link
             href={item.href}
@@ -150,14 +150,18 @@ function NavPanel({ item, className }: { item: SiteNavItem; className: string })
           </Link>
 
           <ul className="grid gap-1 sm:grid-cols-2">
-            {item.children?.map((child) => (
-              <li key={child.id}>
+            {item.children?.map((child, index) => (
+              <li
+                key={child.id}
+                className="animate-pop"
+                style={{ "--i": index, "--base-delay": "60ms" } as React.CSSProperties}
+              >
                 <Link
                   href={child.href}
                   onClick={() => setOpen(false)}
-                  className="hover:bg-surface flex items-center gap-3 rounded-2xl p-2 transition"
+                  className="hover:bg-surface group flex items-center gap-3 rounded-2xl p-2 transition"
                 >
-                  <span className="border-border bg-surface relative size-12 shrink-0 overflow-hidden rounded-full border">
+                  <span className="border-border bg-surface relative size-12 shrink-0 overflow-hidden rounded-full border transition duration-500 group-hover:scale-110 group-hover:border-brand/50">
                     {child.imageUrl ? (
                       // Decorative: the name is right beside it.
                       <RemoteImage src={child.imageUrl} alt="" sizes="3rem" />

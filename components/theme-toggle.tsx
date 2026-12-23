@@ -36,7 +36,7 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
       onClick={toggle}
       aria-label={dict.common.toggleTheme}
       title={dict.common.toggleTheme}
-      className={`border-border hover:bg-surface hover:border-accent/50 flex size-10 shrink-0 items-center justify-center rounded-full border transition ${className}`}
+      className={`border-border hover:bg-surface hover:border-accent/50 flex size-11 shrink-0 items-center justify-center rounded-full border transition ${className}`}
     >
       <MoonIcon />
       <SunIcon />
