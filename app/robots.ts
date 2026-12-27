@@ -1,6 +1,12 @@
 import type { MetadataRoute } from "next";
 
 /**
+ * Rendered per request: `SITE_URL` is only known at run time, and a prerendered
+ * file would freeze the localhost fallback into the Docker image.
+ */
+export const dynamic = "force-dynamic";
+
+/**
  * Only the storefront is worth crawling. Everything else needs a session, so a
  * crawler would get a redirect to the login page at best.
  */
