@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { CategoryChapter } from "@/components/shop/category-chapter";
+import { CategoryAccordion } from "@/components/shop/category-accordion";
 import { PageBanner } from "@/components/shop/page-shell";
 import { buttonClass } from "@/components/ui/button";
 import { getCategoryTree, listCategories } from "@/lib/api/catalog";
-import { branchPhotos } from "@/lib/catalog/branch-photos";
+import { categoryNodes } from "@/lib/catalog/category-nodes";
 import type { CategoryTreeNode } from "@/lib/api/types";
 import { isLocale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
@@ -38,19 +38,7 @@ export default async function CategoryPage({
   const node = findNode(tree, id);
   if (!node || !node.isActive) notFound();
 
-  const byId = new Map(flat.map((category) => [category.id, category]));
-  const children = node.children.filter((child) => child.isActive);
-
-  const photos = await branchPhotos(
-    flat,
-    children.map((item) => item.id),
-  );
-
-  /** A category's link: deeper into the tree when it has children, else its products. */
-  const hrefFor = (item: { id: string; children: Array<{ isActive: boolean }> }) =>
-    item.children.some((child) => child.isActive)
-      ? `/${lang}/categories/${item.id}`
-      : `/${lang}/shop?categoryId=${item.id}`;
+  const children = await categoryNodes(flat, node.id, lang);
 
   return (
     <>
@@ -80,22 +68,7 @@ export default async function CategoryPage({
         {children.length === 0 ? (
           <p className="text-muted text-center text-sm">{dict.categoriesPage.empty}</p>
         ) : (
-          <div className="flex flex-col gap-16 lg:gap-20">
-            {children.map((child) =>
-              byId.has(child.id) ? (
-                <CategoryChapter
-                  key={child.id}
-                  name={child.name}
-                  href={hrefFor(child)}
-                  linkLabel={dict.categoriesPage.viewProducts}
-                  photos={photos.get(child.id) ?? []}
-                  contents={child.children
-                    .filter((item) => item.isActive)
-                    .map((item) => ({ id: item.id, name: item.name, href: hrefFor(item) }))}
-                />
-              ) : null,
-            )}
-          </div>
+          <CategoryAccordion nodes={children} searchable />
         )}
       </div>
     </>

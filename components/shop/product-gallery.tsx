@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, ViewTransition } from "react";
+import { useRef, useState, ViewTransition } from "react";
 
 import { PointerField } from "@/components/motion/pointer-field";
 import { RemoteImage } from "@/components/ui/remote-image";
@@ -13,6 +13,8 @@ import { RemoteImage } from "@/components/ui/remote-image";
  * so arriving from a grid morphs the card's photograph into this one. All the
  * images are stacked and cross-faded rather than swapped, so switching never
  * waits on a network request after the first load.
+ *
+ * Clicking the photograph opens it whole, over the full screen.
  */
 export function ProductGallery({
   images,
@@ -20,6 +22,8 @@ export function ProductGallery({
   transitionName,
   prevLabel,
   nextLabel,
+  zoomLabel,
+  closeLabel,
 }: {
   images: { id: string; url: string }[];
   /** The product's name — the large image's alt text. */
@@ -27,8 +31,12 @@ export function ProductGallery({
   transitionName: string;
   prevLabel: string;
   nextLabel: string;
+  zoomLabel: string;
+  closeLabel: string;
 }) {
   const [active, setActive] = useState(0);
+  const [open, setOpen] = useState(false);
+  const dialog = useRef<HTMLDialogElement>(null);
   const count = images.length;
   const go = (index: number) => setActive(((index % count) + count) % count);
 
@@ -62,6 +70,19 @@ export function ProductGallery({
             )}
           </div>
         </ViewTransition>
+
+        {/* Covers the photograph; the arrows below come later, so sit above. */}
+        {count > 0 ? (
+          <button
+            type="button"
+            aria-label={zoomLabel}
+            onClick={() => {
+              setOpen(true);
+              dialog.current?.showModal();
+            }}
+            className="absolute inset-0 cursor-zoom-in focus-visible:-outline-offset-4"
+          />
+        ) : null}
 
         {count > 1 ? (
           <>
@@ -101,6 +122,52 @@ export function ProductGallery({
           ))}
         </ul>
       ) : null}
+
+      {/* A native modal: focus trap, Escape and the top layer come with it. */}
+      <dialog
+        ref={dialog}
+        aria-label={name}
+        onClose={() => setOpen(false)}
+        // Anywhere but a control closes it, the photograph included.
+        onClick={(event) => {
+          if (!(event.target as Element).closest("button")) dialog.current?.close();
+        }}
+        onKeyDown={(event) => {
+          if (count < 2 || !["ArrowLeft", "ArrowRight"].includes(event.key)) return;
+          const rtl = getComputedStyle(event.currentTarget).direction === "rtl";
+          go(active + ((event.key === "ArrowRight") !== rtl ? 1 : -1));
+        }}
+        className="m-0 h-dvh max-h-none w-screen max-w-none cursor-zoom-out bg-white p-0 backdrop:bg-black/80"
+      >
+        {/* Mounted only while open, so the large file is fetched on demand. */}
+        {open && images[active] ? (
+          <div className="absolute inset-4 sm:inset-12">
+            <RemoteImage
+              src={images[active].url}
+              alt={name}
+              sizes="100vw"
+              className="object-contain!"
+            />
+          </div>
+        ) : null}
+
+        <div className="absolute inset-e-4 top-4">
+          <GalleryButton label={closeLabel} onClick={() => dialog.current?.close()}>
+            <span aria-hidden="true">✕</span>
+          </GalleryButton>
+        </div>
+
+        {count > 1 ? (
+          <div className="absolute inset-x-4 bottom-4 flex justify-center gap-4">
+            <GalleryButton label={prevLabel} onClick={() => go(active - 1)}>
+              <ChevronIcon className="size-5 rotate-180 rtl:rotate-0" />
+            </GalleryButton>
+            <GalleryButton label={nextLabel} onClick={() => go(active + 1)}>
+              <ChevronIcon className="size-5 rtl:rotate-180" />
+            </GalleryButton>
+          </div>
+        ) : null}
+      </dialog>
     </div>
   );
 }

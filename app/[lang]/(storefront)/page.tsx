@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { CategoryIndex } from "@/components/shop/category-index";
-import { branchPhotos } from "@/lib/catalog/branch-photos";
+import { CategoryAccordion } from "@/components/shop/category-accordion";
+import { categoryNodes } from "@/lib/catalog/category-nodes";
 import { ClosingCall } from "@/components/shop/closing-call";
 import { ProductCard } from "@/components/shop/product-card";
 import { ReachMap } from "@/components/shop/reach-map";
@@ -51,16 +51,10 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
     listCategories().catch(() => []),
   ]);
 
-  // The flat listing, not the tree: only `Category` carries `imageUrl`, and the
-  // index below shows one per category.
-  const rootCategories = categories.filter(
-    (category) => category.parentId === null && category.isActive,
-  );
-
   // One media call per product — the listing carries no images; a thumbnail
   // on the list response would remove this, and it is on the asks for the
   // backend. Categories are shown by the photographs of what they hold.
-  const [productImages, categoryPhotos] = await Promise.all([
+  const [productImages, index] = await Promise.all([
     Promise.all(
       page.items.map(
         async (product) =>
@@ -70,11 +64,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
           ] as const,
       ),
     ).then((entries) => new Map(entries)),
-    branchPhotos(
-      categories,
-      rootCategories.slice(0, CATEGORY_LIMIT).map((category) => category.id),
-      1,
-    ),
+    categoryNodes(categories, null, lang, CATEGORY_LIMIT),
   ]);
 
   const categoryNames = new Map(categories.map((c) => [c.id, c.name]));
@@ -91,20 +81,6 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
       image: productImages.get(product.id)!.url,
       caption: priceLabel(product, lang, dict) ?? categoryNames.get(product.categoryId),
     }));
-
-  const index = rootCategories.slice(0, CATEGORY_LIMIT).map((category) => {
-    const children = categories.filter(
-      (child) => child.parentId === category.id && child.isActive,
-    );
-    return {
-      id: category.id,
-      name: category.name,
-      href: `/${lang}/shop?categoryId=${category.id}`,
-      imageUrl: categoryPhotos.get(category.id)?.[0] ?? category.imageUrl,
-      contents: children.map((child) => child.name),
-      meta: children.length > 0 ? `${children.length} ${dict.categoriesPage.productCount}` : undefined,
-    };
-  });
 
   // WhatsApp when the store has one configured, the phone line otherwise — the
   // same two channels the footer offers.
@@ -159,7 +135,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
             href={`/${lang}/categories`}
             link={dict.shop.allCategories}
           />
-          <CategoryIndex items={index} />
+          <CategoryAccordion nodes={index} />
         </section>
       ) : null}
 

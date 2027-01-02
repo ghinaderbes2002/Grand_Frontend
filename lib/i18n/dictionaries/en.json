@@ -19,7 +19,8 @@
     "next": "Next",
     "backToTop": "Back to top",
     "pause": "Pause motion",
-    "play": "Play motion"
+    "play": "Play motion",
+    "zoomImage": "Enlarge image"
   },
   "pwa": {
     "installTitle": "Install the Grand app",
@@ -763,6 +764,10 @@
     "subcategories": "Subcategories",
     "viewProducts": "View products",
     "productCount": "subcategory",
+    "search": "Search categories…",
+    "noResults": "No category by that name.",
+    "sectionPage": "Section page",
+    "count": {"one": "{n} subcategory", "two": "{n} subcategories", "few": "{n} subcategories", "many": "{n} subcategories", "other": "{n} subcategories"},
     "backToCategories": "All categories"
   },
   "faq": {

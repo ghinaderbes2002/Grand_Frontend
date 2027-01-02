@@ -41,12 +41,12 @@ Supporting moves, all from the same trade and kept small:
 | Reach map | Can they deliver to and support my city? |
 | Closing call | How do I ask for a price? |
 | Shop | Which model, within my kind? (Chapters by category.) |
-| Category pages | What is inside each section? (Contents, then photos.) |
+| Category pages | What is inside each section? (Cards that open in place, with search.) |
 | Product page | What is it, who makes it, how do I get a quote? |
 
 ## Rules this design keeps
-- No stand-in picture that repeats: a category without photographed products
-  is shown by its contents, set as type.
+- A category's tile is a photograph of a product it holds; without one, its
+  first letter on a brand colour.
 - Missing data is not shown as a fault. An unpriced product shows no price line
   on cards and "price on request" on its page — never "unavailable".
 - Arabic first, logical properties throughout, no letter-spacing on Arabic;

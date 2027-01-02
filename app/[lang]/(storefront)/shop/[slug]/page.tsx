@@ -136,6 +136,8 @@ export default async function ProductPage({ params }: PageProps<"/[lang]/shop/[s
                 transitionName={productImageTransition(product.id)}
                 prevLabel={dict.common.previous}
                 nextLabel={dict.common.next}
+                zoomLabel={dict.common.zoomImage}
+                closeLabel={dict.common.close}
               />
             </div>
           </div>

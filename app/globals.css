@@ -760,28 +760,6 @@ html[lang="ar"] .text-hero {
   }
 }
 
-.plate-in {
-  animation: plate-in 0.5s var(--ease-out-expo) both;
-}
-
-/* The name under the pointer holds its ink; the rest step back. */
-@media (min-width: 1024px) {
-  .category-name {
-    transition:
-      color 0.25s ease,
-      translate 0.4s var(--ease-out-expo);
-  }
-
-  .category-index:hover .category-name {
-    color: var(--muted);
-  }
-
-  .category-index a:is(:hover, :focus-visible) .category-name {
-    color: var(--brand-text);
-    translate: calc(0.75rem * var(--dir-sign)) 0;
-  }
-}
-
 /*
  * Crop marks — the corner ticks a print is trimmed to. They close in on a
  * photograph when its link is hovered or focused. Eight gradients, one a tick.
