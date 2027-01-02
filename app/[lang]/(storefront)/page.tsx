@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { CategoryAccordion } from "@/components/shop/category-accordion";
+import { CategoryIndex } from "@/components/shop/category-index";
 import { categoryNodes } from "@/lib/catalog/category-nodes";
 import { ClosingCall } from "@/components/shop/closing-call";
 import { ProductCard } from "@/components/shop/product-card";
@@ -135,7 +135,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
             href={`/${lang}/categories`}
             link={dict.shop.allCategories}
           />
-          <CategoryAccordion nodes={index} />
+          <CategoryIndex nodes={index} />
         </section>
       ) : null}
 

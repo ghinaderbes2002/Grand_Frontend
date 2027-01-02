@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { CategoryAccordion } from "@/components/shop/category-accordion";
+import { CategoryIndex } from "@/components/shop/category-index";
 import { PageBanner } from "@/components/shop/page-shell";
 import { listCategories } from "@/lib/api/catalog";
 import { categoryNodes } from "@/lib/catalog/category-nodes";
@@ -45,7 +45,7 @@ export default async function CategoriesPage({ params }: PageProps<"/[lang]/cate
         {roots.length === 0 ? (
           <p className="text-muted text-center text-sm">{dict.categoriesPage.empty}</p>
         ) : (
-          <CategoryAccordion nodes={roots} searchable />
+          <CategoryIndex nodes={roots} searchable />
         )}
       </div>
     </>

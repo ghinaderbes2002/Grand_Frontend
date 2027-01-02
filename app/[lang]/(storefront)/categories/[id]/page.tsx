@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { CategoryAccordion } from "@/components/shop/category-accordion";
+import { CategoryIndex } from "@/components/shop/category-index";
 import { PageBanner } from "@/components/shop/page-shell";
 import { buttonClass } from "@/components/ui/button";
 import { getCategoryTree, listCategories } from "@/lib/api/catalog";
@@ -68,7 +68,7 @@ export default async function CategoryPage({
         {children.length === 0 ? (
           <p className="text-muted text-center text-sm">{dict.categoriesPage.empty}</p>
         ) : (
-          <CategoryAccordion nodes={children} searchable />
+          <CategoryIndex nodes={children} searchable />
         )}
       </div>
     </>
